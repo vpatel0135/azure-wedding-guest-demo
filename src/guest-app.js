@@ -1008,8 +1008,8 @@ function guestHashtagMeaningHtml(){
   return `<div class="guest-hashtag-meaning">
     <h3>Behind our hashtag</h3>
     <dl>
-      <div><dt>A</dt><dd>Avery</dd></div>
-      <div><dt>J</dt><dd>Jordan</dd></div>
+      <div><dt>A</dt><dd>Anika</dd></div>
+      <div><dt>J</dt><dd>Jay</dd></div>
       <div><dt>Ever</dt><dd>One shared journey</dd></div>
       <div><dt>27</dt><dd>2027 demo</dd></div>
     </dl>
@@ -1425,7 +1425,7 @@ function seatingMatches(query){
   return matches.sort((a,b)=>a.score-b.score || a.name.localeCompare(b.name));
 }
 function renderSeatingPage(){
-  document.title="Find Your Table · Avery & Jordan Demo";
+  document.title="Find Your Table · Anika & Jay Demo";
   const tables=data.seatingTables || [];
   document.getElementById("app").innerHTML=`<main class="seating-page"><div class="seating-shell">
     <header class="seating-masthead"><div class="seating-monogram">${coupleMonogram()}</div><div class="seating-kicker">Reception Seating</div><h1 class="seating-title">Find Your Table</h1><p class="seating-intro">Search your name below and we’ll point you to your place for the celebration.</p></header>
