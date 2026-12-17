@@ -2,11 +2,15 @@
 
 A privacy-safe portfolio implementation of a wedding guest experience deployed through an Azure landing-zone pattern. Every person, date, venue, schedule, and address in this repository is synthetic.
 
-This repository contains the guest-facing website. The separate [operations dashboard demo](https://github.com/vpatel0135/wedding-ops-dashboard-demo) is hosted at [ops.sidvivah26.com](https://ops.sidvivah26.com/).
+This repository contains the guest-facing website. The separate [operations dashboard demo](https://github.com/vpatel0135/wedding-ops-dashboard-demo) is hosted at [vivek.build/demos/wedding-ops](https://vivek.build/demos/wedding-ops).
 
-**Live demo:** [www.sidvivah26.com](https://www.sidvivah26.com/)
+**Live demo:** [vivek.build/demos/wedding-guest](https://vivek.build/demos/wedding-guest)
 
-**SIT:** `sit.sidvivah26.com` targets the isolated nonproduction Static Web App and is promoted independently from production.
+[Explore Wedding OS](https://vivek.build/work#wedding-os) · [Guest](https://vivek.build/demos/wedding-guest) · [Operations](https://vivek.build/demos/wedding-ops) · [Gallery](https://vivek.build/demos/wedding-gallery)
+
+The portfolio serves a version-pinned build with its own page analytics. The deployment notes describe the separate original hosting environment.
+
+**SIT:** The independent test environment targets the isolated nonproduction Static Web App and is promoted independently from production.
 
 ## The problem
 
