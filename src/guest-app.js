@@ -668,62 +668,55 @@ function seatingMatches(query){
 }
 
 /* ==========================================================================
-   GUEST UI — V2 "Living program" (2026-12-17)
+   GUEST UI — V4 "One thing at a time" (2026-12-17)
    --------------------------------------------------------------------------
    Everything above this banner is the guest read layer (time normalization,
-   phase/live detection, Vidhi track computation, seating matching,
-   transport gate). Everything below is presentation.
+   phase/live detection, Vidhi track computation, seating matching, the
+   transport gate). Everything below is presentation, rewritten for V4.
 
-   V1 made the site answer questions. V2 keeps every answer where it was and
-   gives the weekend a feeling again:
-     • Each celebration has its own folio: a palette, a mood line and a
-       hand-drawn motif (paisley, marigold toran, garba circle, mandap,
-       string lights, sunrise) that draws itself in when the event arrives.
-     • The page follows the sky. During the wedding week the paper warms at
-       golden hour and turns to night after sunset; a small sun path in the
-       answer shows where the day is.
-     • The live event is a garland: one bead per moment, the current one in
-       bloom.
-     • Seating is a place card that unfolds onto a plan of the hall, with
-       the walk from the entrance to your table drawn in.
-     • The ceremony guide (the missing brochure) follows along with the
-       ceremony as it happens, and prints cleanly.
-   Gallery's three lessons still hold: know where you are, return to where
-   you were, and let motion explain change. All motion stops under
-   prefers-reduced-motion. Routes stay hash-based: #/, #/day/<date>,
-   #/schedule[/<id>], #/seating, #/guide. The /seating path is still the
-   printed-QR entry.
+   V3 answered every question on the first screen at once. V4 answers one:
+   what is happening, and what to do about it. The rest has a home of its
+   own, one tap away:
 
-   V3 "Glance, then details" (2026-12-17) keeps all of that and takes away
-   reading load:
-     • Home answers now / next / when / where at a glance, with one primary
-       action that follows the day (Explore the schedule, Getting there,
-       Find my table, Follow the ceremony, View what's next, memories).
-     • Everything else is one tap away in a sheet: the moment, the venue
-       (address, parking, shuttle), the next event, the demo clock.
-     • The garland became a quiet step line; the weekend ribbon and the
-       tool rows left Home. Today's program folds to before / now / next on
-       phones and opens on request; on wide screens it is always open.
-     • The demo clock moved from the footer to a small chip in the header.
+     Today     the moment, its time and place, one action, what comes next
+     Schedule  the four days, each event, each moment of each event
+     Table     find your seat at the reception
+     More      venues and travel, the ceremony guide, photo groups,
+               sharing photos, saving the site, and this demo's clock
+
+   The page still follows the day (each celebration has its own color and
+   line drawing; the paper warms at golden hour and dims after sunset), but
+   quietly. One serif title, one button, no boxes around things that do not
+   need them. Motion only explains change: a new moment arrives, a sheet
+   rises from where it was opened, a found table lights up. Everything holds
+   still under prefers-reduced-motion.
+
+   Routes are hash-based and survive refresh: #/, #/schedule,
+   #/schedule/<event>, #/day/<date> (older links), #/seating, #/guide,
+   #/more, #/places, #/groups. The /seating path stays the printed-QR entry.
    ========================================================================== */
 
-const UI_ICONS = {
-  arrow: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>',
-  back: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>',
-  copy: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg>',
+const UI = {
+  arrow: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>',
+  back: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>',
+  chev: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>',
+  close: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>',
+  pin: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/></svg>',
+  copy: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg>',
   check: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
-  search: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>',
-  home: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5c3.2 2.6 6 5.2 6 9.3a6 6 0 0 1-12 0c0-4.1 2.8-6.7 6-9.3z"/><path d="M12 10.5v6.5"/></svg>',
-  schedule: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 4h12v16H6z"/><path d="M9 8.5h6M9 12h6M9 15.5h4"/></svg>',
-  seat: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><circle cx="12" cy="3.6" r="1.4"/><circle cx="12" cy="20.4" r="1.4"/><circle cx="3.6" cy="12" r="1.4"/><circle cx="20.4" cy="12" r="1.4"/></svg>',
-  guide: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6.5C10 5 7 4.5 4 5v13c3-.5 6 0 8 1.5 2-1.5 5-2 8-1.5V5c-3-.5-6 0-8 1.5z"/><path d="M12 6.5v13"/></svg>',
-  print: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 9V4h10v5M7 17H5a1 1 0 0 1-1-1v-6a1 1 0 0 1 1-1h14a1 1 0 0 1 1 1v6a1 1 0 0 1-1 1h-2"/><path d="M7 14h10v6H7z"/></svg>'
+  search: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg>',
+  print: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 9V4h10v5M7 17H5a1 1 0 0 1-1-1v-6a1 1 0 0 1 1-1h14a1 1 0 0 1 1 1v6a1 1 0 0 1-1 1h-2"/><path d="M7 14h10v6H7z"/></svg>',
+  clock: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>',
+  /* Tab icons: drawn for this site, thin and round, so they read as one family. */
+  today: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M12 3v2.2M12 18.8V21M3 12h2.2M18.8 12H21M5.6 5.6l1.6 1.6M16.8 16.8l1.6 1.6M5.6 18.4l1.6-1.6M16.8 7.2l1.6-1.6"/></svg>',
+  schedule: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2.5"/><path d="M4 9.5h16M8.5 3v4M15.5 3v4M8 13.5h3M8 16.5h6"/></svg>',
+  table: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><circle cx="12" cy="4" r="1.3"/><circle cx="12" cy="20" r="1.3"/><circle cx="4" cy="12" r="1.3"/><circle cx="20" cy="12" r="1.3"/><circle cx="6.4" cy="6.4" r="1.1"/><circle cx="17.6" cy="17.6" r="1.1"/><circle cx="6.4" cy="17.6" r="1.1"/><circle cx="17.6" cy="6.4" r="1.1"/></svg>',
+  more: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M5 7.5h14M5 12h14M5 16.5h9"/></svg>'
 };
-const HOME_DAY_ALL = "all";
 
-/* ---------------------------- Event folios ---------------------------- */
-/* Line art is generated, not shipped as images: it inherits the event color,
-   scales crisply and each stroke can draw itself in (pathLength="1"). */
+/* ---------------------------- Event line art ---------------------------- */
+/* Generated, not shipped as images: each drawing inherits the event color,
+   stays crisp at any size and can draw itself in (pathLength="1"). */
 function artPath(d, cls){ return `<path pathLength="1" class="${cls||'ln'}" d="${d}"/>`; }
 function artDot(x, y, r, cls){ return `<circle class="${cls||'dt'}" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r}"/>`; }
 function ring(cx, cy, r, n, fn){ let s=""; for(let i=0;i<n;i++){ const a=(Math.PI*2*i)/n - Math.PI/2; s += fn(cx+Math.cos(a)*r, cy+Math.sin(a)*r, a, i); } return s; }
@@ -768,23 +761,21 @@ const EVENT_ART = {
 function artKey(e){ return e ? e.id.replace(/^event_/, "") : "countdown"; }
 function motifSvg(key, cls){
   const make = EVENT_ART[key] || EVENT_ART.countdown;
-  return `<svg class="motif ${cls||''} motif-${key}" viewBox="0 0 240 240" aria-hidden="true" focusable="false">${make()}</svg>`;
+  return `<svg class="motif ${cls||''}" viewBox="0 0 240 240" aria-hidden="true" focusable="false">${make()}</svg>`;
 }
 const EVENT_VOICE = {
-  mehndi: {mood:"A joyful beginning", line:"Henna, chai and the first hellos between two families."},
-  vidhi: {mood:"Blessings & traditions", line:"Two homes, two morning rituals, one lunch together."},
-  sangeet: {mood:"An evening of rhythm", line:"Performances, aarti, and a garba circle that keeps growing."},
-  wedding: {mood:"Together, forever", line:"Under the mandap, around the fire, seven promises."},
-  reception: {mood:"A night to remember", line:"Golden hour drinks, first dance, and the floor stays open late."},
-  farewell: {mood:"Until next time", line:"One more breakfast before everyone heads home."}
+  mehndi: "Henna, chai and the first hellos between two families.",
+  vidhi: "Two homes, two morning rituals, one lunch together.",
+  sangeet: "Performances, aarti, and a garba circle that keeps growing.",
+  wedding: "Under the mandap, around the fire, seven promises.",
+  reception: "Golden hour drinks, a first dance, and a dance floor that stays open late.",
+  farewell: "One more breakfast before everyone heads home."
 };
-function guestEventMood(e){ return (EVENT_VOICE[artKey(e)] || {}).mood || "Our celebration"; }
-function guestEventLine(e){ return (EVENT_VOICE[artKey(e)] || {}).line || ""; }
+function eventLine(e){ return EVENT_VOICE[artKey(e)] || ""; }
 
 /* ---------------------------- The sky ---------------------------- */
-/* Mid-June in the fictional Sample City: sunrise ≈ 5:25 AM, sunset ≈ 8:31 PM.
-   The page follows the sky only during the wedding week; before and after,
-   it stays on daylight paper. */
+/* Mid-June in the fictional Sample City: sunrise about 5:25 AM, sunset
+   about 8:31 PM. The paper follows the sky only during the wedding week. */
 const SUNRISE_H = 5 + 25/60, SUNSET_H = 20 + 31/60;
 function hourOf(d){ return d.getHours() + d.getMinutes()/60; }
 function skyPhase(){
@@ -796,142 +787,38 @@ function skyPhase(){
   if(h < SUNSET_H) return "golden";
   return "dusk";
 }
-function sunsetLabel(){
-  const h = hourOf(now());
-  const toSunset = Math.round((SUNSET_H - h) * 60);
-  if(h < SUNRISE_H) return "Before sunrise";
-  if(toSunset > 150) return h < 11 ? "Morning light" : "Afternoon light";
-  if(toSunset > 0) return toSunset <= 60 ? `Golden hour · sunset in ${toSunset} min` : "Golden hour · sunset 8:31 PM";
-  return "After sunset";
-}
-function sunPathHtml(){
-  if(getPhase() !== "week") return "";
-  const h = hourOf(now());
-  const p = Math.max(0, Math.min(1, (h - SUNRISE_H) / (SUNSET_H - SUNRISE_H)));
-  const up = h >= SUNRISE_H && h <= SUNSET_H;
-  const x = (1-p)*(1-p)*8 + 2*(1-p)*p*60 + p*p*112, y = (1-p)*(1-p)*34 + 2*(1-p)*p*(-14) + p*p*34;
-  return `<span class="sun-path" title="${esc(sunsetLabel())}">
-      <svg viewBox="0 0 120 40" aria-hidden="true" focusable="false"><path class="sun-arc" d="M8 34Q60 -14 112 34"/><path class="sun-horizon" d="M2 34h116"/>
-      ${up ? `<circle class="sun" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="4.5"/>` : `<path class="moon" d="M64 13a7 7 0 1 0 6 11 5.6 5.6 0 1 1-6-11z"/>`}</svg>
-      <span class="sun-label">${esc(sunsetLabel())}</span>
-    </span>`;
-}
-function applySky(){
-  const app = document.querySelector(".guest-app");
-  if(app) app.setAttribute("data-sky", skyPhase());
-}
-
-/* ---------------------------- Routing ---------------------------- */
-function parseRoute(){
-  if(isSeatingRoute()) return {view:"seating-page"};
-  const parts = location.hash.replace(/^#\/?/, "").split("/").filter(Boolean).map(decodeURIComponent);
-  if(parts[0] === "schedule") return {view:"timeline", eventId: parts[1] && ev(parts[1]) ? parts[1] : null};
-  if(parts[0] === "seating") return {view:"seating"};
-  if(parts[0] === "guide") return {view:"guide"};
-  if(parts[0] === "day" && (parts[1] === HOME_DAY_ALL || guestDayGroups().some(d=>d.id === parts[1]))) return {view:"home", day: parts[1]};
-  return {view:"home", day:null};
-}
-function routeHash(r){
-  if(r.view === "timeline") return r.eventId ? `#/schedule/${encodeURIComponent(r.eventId)}` : "#/schedule";
-  if(r.view === "seating") return "#/seating";
-  if(r.view === "guide") return "#/guide";
-  if(r.view === "home" && r.day) return `#/day/${encodeURIComponent(r.day)}`;
-  return "#/";
-}
-const placeMemory = new Map();
-let pendingFocusKey = null;
-let navDirection = 0;
-function rememberPlace(){
-  const focusKey = document.activeElement && document.activeElement.getAttribute && document.activeElement.getAttribute("data-return-key");
-  const prev = placeMemory.get(location.hash || "#/") || {};
-  placeMemory.set(location.hash || "#/", {y: window.scrollY, focusKey: focusKey || prev.focusKey || null});
-}
-function navigate(route, opts){
-  const o = opts || {};
-  rememberPlace();
-  if(o.returnKey){
-    const mem = placeMemory.get(location.hash || "#/") || {y: window.scrollY};
-    mem.focusKey = o.returnKey;
-    placeMemory.set(location.hash || "#/", mem);
-  }
-  navDirection = o.direction || 0;
-  const hash = routeHash(route);
-  if((location.hash || "#/") === hash){ applyRoute(false); return; }
-  if(o.replace) history.replaceState(null, "", hash); else history.pushState(null, "", hash);
-  applyRoute(false);
-}
-function applyRoute(isHistory){
-  const r = parseRoute();
-  if(r.view === "seating-page"){ renderSeatingPage(); return; }
-  const shellMissing = !document.getElementById("guest-view-home");
-  const prevView = state.guestView;
-  state.guestView = r.view;
-  state.guestScheduleEventId = r.view === "timeline" ? r.eventId : null;
-  state.homeDay = r.view === "home" ? r.day : null;
-  if(shellMissing) renderShell(); else updateShellChrome();
-  renderActiveView();
-  const mem = placeMemory.get(location.hash || "#/");
-  if(isHistory && mem){
-    window.scrollTo(0, mem.y || 0);
-    if(mem.focusKey) focusReturnKey(mem.focusKey);
-  } else if(pendingFocusKey){
-    focusReturnKey(pendingFocusKey);
-  } else if(!state.keepScroll){
-    window.scrollTo(0, 0);
-    if(!shellMissing && prevView !== r.view) document.getElementById("guest-main")?.focus({preventScroll:true});
-  }
-  pendingFocusKey = null;
-  state.keepScroll = false;
-}
-function focusReturnKey(key){
-  const target = document.querySelector(`[data-return-key="${CSS.escape(key)}"]`);
-  if(!target) return;
-  target.focus({preventScroll:true});
-  const rect = target.getBoundingClientRect();
-  if(rect.top < 80 || rect.bottom > window.innerHeight - 90) target.scrollIntoView({block:"center"});
-  target.classList.add("is-returned");
-  setTimeout(()=>target.classList.remove("is-returned"), 1400);
-}
 
 /* ---------------------------- Small helpers ---------------------------- */
-function coupleMonogram(){
-  const parts = String(data.wedding.coupleNames||"").split(/\s*&\s*/).filter(Boolean);
-  if(parts.length < 2) return esc(data.wedding.coupleNames||"");
-  return `<span class="seal" aria-hidden="true">${parts.map(p=>esc(p.trim()[0])).join("")}</span><span class="seal-names">${parts.map(p=>esc(p.trim())).join('<span class="mono-amp"> &amp; </span>')}</span>`;
-}
+function coupleParts(){ return String(data.wedding.coupleNames||"").split(/\s*&\s*/).filter(Boolean).map(s=>s.trim()); }
 function coupleTitleHtml(){
-  const parts = String(data.wedding.coupleNames||"").split(/\s*&\s*/).filter(Boolean);
-  return parts.length === 2 ? `${esc(parts[0])} <span class="title-amp">&amp;</span> ${esc(parts[1])}` : esc(data.wedding.coupleNames||"");
+  const p = coupleParts();
+  return p.length === 2 ? `${esc(p[0])} <span class="amp">&amp;</span> ${esc(p[1])}` : esc(data.wedding.coupleNames||"");
 }
-function eventAccentKey(e){ return e ? e.id.replace(/^event_/, "") : "default"; }
-function venueCity(venue){
-  if(!venue || !venue.address) return "";
-  const bits = venue.address.split(",").map(s=>s.trim());
-  return bits.length >= 3 ? bits.slice(1).join(", ").replace(/\s+\d{5}(?:-\d{4})?$/, "") : "";
+function sealHtml(){
+  const p = coupleParts();
+  return `<span class="seal" aria-hidden="true">${p.map(x=>esc(x[0])).join('<span class="seal-amp">&amp;</span>')}</span>`;
 }
+function eventAccent(e){ return e ? e.id.replace(/^event_/, "") : "countdown"; }
 function dayLabelLong(dayId){ return fmtDate(dayId+"T12:00:00", {weekday:'long', month:'long', day:'numeric'}); }
-function dayLabelShort(dayId){ return fmtDate(dayId+"T12:00:00", {weekday:'short'}); }
-function dayNum(dayId){ return fmtDate(dayId+"T12:00:00", {day:'numeric'}); }
 function todayKey(){
   const t = now();
   const pad = n=>String(n).padStart(2,"0");
   return `${t.getFullYear()}-${pad(t.getMonth()+1)}-${pad(t.getDate())}`;
 }
-function defaultProgrammeDay(){
-  const phase = getPhase();
-  if(phase !== "week") return HOME_DAY_ALL;
+function defaultScheduleDay(){
   const days = guestDayGroups();
+  if(!days.length) return null;
+  if(getPhase() === "planning") return days[0].id;
+  if(getPhase() === "post") return days[days.length-1].id;
   const key = todayKey();
   if(days.some(d=>d.id === key)) return key;
-  const next = days.find(d=>d.id > key);
-  return next ? next.id : HOME_DAY_ALL;
+  return (days.find(d=>d.id > key) || days[days.length-1]).id;
 }
 function eventRangeLabel(e){ return `${fmtTime(e.startTime)} – ${fmtTime(e.endTime)}`; }
 function eventStatus(e){
   const t = now().getTime();
-  const s = new Date(e.startTime).getTime(), en = new Date(e.endTime).getTime();
-  if(t >= en) return "past";
-  if(t >= s) return "live";
+  if(t >= new Date(e.endTime).getTime()) return "past";
+  if(t >= new Date(e.startTime).getTime()) return "live";
   return "upcoming";
 }
 function relativeDayPhrase(iso){
@@ -943,11 +830,24 @@ function relativeDayPhrase(iso){
   if(diff === 1) return "Tomorrow";
   return fmtDate(d, {weekday:'long', month:'long', day:'numeric'});
 }
-function reducedMotion(){ return window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches; }
+function humanCountdown(iso){
+  const m = minutesUntil(iso);
+  if(m <= 0) return "";
+  if(m < 60) return `in ${m} min`;
+  const h = Math.floor(m/60), r = m % 60;
+  if(h >= 24){ const d = Math.round(h/24); return `in ${d} day${d===1?"":"s"}`; }
+  return r ? `in ${h} hr ${r} min` : `in ${h} hr`;
+}
+function momentRangeLabel(item){
+  const end = Math.min(spanEndOf(item), new Date(ev(item.eventId)?.endTime || item.time).getTime());
+  return end > new Date(item.time).getTime() ? `${fmtTime(item.time)} – ${fmtTime(new Date(end))}` : fmtTime(item.time);
+}
+function reducedMotion(){ return !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches); }
+function liveStatus(msg){ const s = document.getElementById("g4-live"); if(s){ s.textContent = ""; setTimeout(()=>{ s.textContent = msg; }, 40); } }
 
-/* A handful of petals, once, for a completed moment (copying the hashtag,
-   finding your table, spotting every ritual). Positions are set through
-   the CSSOM so the strict style-src policy still holds. */
+/* A handful of petals, once, for a completed moment (finding your table,
+   copying the hashtag, spotting every ritual). Positions go through the
+   CSSOM so the strict style-src policy still holds. */
 function petalBurst(originEl){
   if(!originEl || reducedMotion()) return;
   const r = originEl.getBoundingClientRect();
@@ -958,7 +858,7 @@ function petalBurst(originEl){
     const p = document.createElement("span");
     p.className = "petal p" + (i%3);
     const a = (Math.PI*2*i)/12 + Math.random()*.4;
-    const d = 46 + Math.random()*46;
+    const d = 40 + Math.random()*44;
     p.style.setProperty("--x0", `${r.left + r.width/2}px`);
     p.style.setProperty("--y0", `${r.top + r.height/2}px`);
     p.style.setProperty("--dx", `${Math.cos(a)*d}px`);
@@ -971,45 +871,429 @@ function petalBurst(originEl){
   setTimeout(()=>layer.remove(), 1500);
 }
 
-/* ---------------------------- Photo tools ---------------------------- */
-function photoToolHtml(kicker, title, body, action, ariaLabel){
-  return `<section class="tool-row is-camera" aria-label="${esc(ariaLabel || title)}">
-      <span class="tool-icon" aria-hidden="true">${ICONS.camera}</span>
-      <div class="tool-copy">${kicker ? `<span class="tool-kicker">${kicker}</span>` : ""}<h2 class="tool-title">${esc(title)}</h2><p>${body}</p></div>
-      ${action}
+/* ---------------------------- Routing ---------------------------- */
+const ROUTE_VIEWS = ["home","schedule","event","seating","guide","more","places","groups"];
+function parseRoute(){
+  if(isSeatingRoute()) return {view:"seating-page"};
+  const parts = location.hash.replace(/^#\/?/, "").split("/").filter(Boolean).map(decodeURIComponent);
+  if(parts[0] === "schedule"){
+    if(parts[1] && ev(parts[1])) return {view:"event", eventId:parts[1]};
+    return {view:"schedule", day:null};
+  }
+  if(parts[0] === "day" && parts[1] && guestDayGroups().some(d=>d.id === parts[1])) return {view:"schedule", day:parts[1]};
+  if(parts[0] === "day") return {view:"schedule", day:null};
+  if(["seating","guide","more","places","groups"].includes(parts[0])) return {view:parts[0]};
+  return {view:"home"};
+}
+function routeHash(r){
+  if(r.view === "event") return `#/schedule/${encodeURIComponent(r.eventId)}`;
+  if(r.view === "schedule") return r.day ? `#/day/${encodeURIComponent(r.day)}` : "#/schedule";
+  if(r.view === "home") return "#/";
+  return `#/${r.view}`;
+}
+/* Which tab a page belongs to: the tab bar always shows where you are. */
+function tabOf(view){
+  if(view === "event" || view === "schedule") return "schedule";
+  if(view === "seating") return "seating";
+  if(view === "home") return "home";
+  return "more";
+}
+const placeMemory = new Map();
+let navDepth = 0;
+function rememberPlace(){
+  const key = location.hash || "#/";
+  const f = document.activeElement && document.activeElement.getAttribute && document.activeElement.getAttribute("data-key");
+  placeMemory.set(key, {y: window.scrollY, focusKey: f || null});
+}
+function navigate(route, opts){
+  const o = opts || {};
+  rememberPlace();
+  const hash = routeHash(route);
+  if((location.hash || "#/") === hash){ applyRoute(false); return; }
+  if(o.replace) history.replaceState(null, "", hash);
+  else { history.pushState(null, "", hash); navDepth++; }
+  applyRoute(false);
+}
+function goBack(fallback){
+  if(navDepth > 0){ history.back(); return; }
+  navigate(fallback, {replace:true});
+}
+function applyRoute(isHistory){
+  const r = parseRoute();
+  if(r.view === "seating-page"){ renderSeatingPage(); return; }
+  if(!document.getElementById("g4-view")) renderShell();
+  const prev = state.guestView;
+  state.guestView = r.view === "event" ? "timeline" : r.view;
+  state.guestScheduleEventId = r.view === "event" ? r.eventId : null;
+  state.route = r;
+  if(r.view === "schedule" && r.day) state.scheduleDay = r.day;
+  updateChrome();
+  renderView(true);
+  const mem = placeMemory.get(location.hash || "#/");
+  if(isHistory && mem){
+    window.scrollTo(0, mem.y || 0);
+    if(mem.focusKey){ const t = document.querySelector(`[data-key="${CSS.escape(mem.focusKey)}"]`); if(t){ t.focus({preventScroll:true}); t.classList.add("is-returned"); setTimeout(()=>t.classList.remove("is-returned"), 1300); } }
+  } else {
+    window.scrollTo(0, 0);
+    if(prev && prev !== state.guestView) document.querySelector("#g4-view h1")?.focus({preventScroll:true});
+  }
+}
+
+/* ---------------------------- Shell ---------------------------- */
+const TABS = [
+  {id:"home", href:"#/", label:"Today", icon:"today"},
+  {id:"schedule", href:"#/schedule", label:"Schedule", icon:"schedule"},
+  {id:"seating", href:"#/seating", label:"Table", icon:"table"},
+  {id:"more", href:"#/more", label:"More", icon:"more"}
+];
+function tabLabel(t){ return t.id === "home" && getPhase() !== "week" ? "Home" : t.label; }
+function demoTimeText(){
+  return state.simDate ? `${fmtDate(now(),{weekday:'short'})} ${fmtTime(now())}` : "Real time";
+}
+function demoButtonHtml(where){
+  if(!isPreviewMode()) return "";
+  return `<button type="button" class="g4-demo g4-demo-${where}" data-demo-open data-key="demo-${where}" aria-haspopup="dialog">
+      <span class="g4-demo-dot" aria-hidden="true"></span><span class="g4-demo-time">${esc(demoTimeText())}</span><span class="visually-hidden">. Demo clock and about this demo</span>
+    </button>`;
+}
+function renderShell(){
+  const app = document.getElementById("app");
+  app.innerHTML = `
+    <div class="g4" data-sky="${skyPhase()}">
+      <a class="skip-link" href="#g4-main">Skip to content</a>
+      <div class="g4-wash" aria-hidden="true"></div>
+      <header class="g4-top">
+        <a class="g4-brand" href="#/" data-nav-home>${sealHtml()}<span class="g4-brand-name">${coupleTitleHtml()}</span><span class="visually-hidden">, home</span></a>
+        <nav class="g4-side" aria-label="Wedding website">
+          ${TABS.map(t=>`<a class="g4-side-link" href="${t.href}" data-tab="${t.id}">${UI[t.icon]}<span>${esc(tabLabel(t))}</span></a>`).join("")}
+          <div class="g4-side-sub">
+            <a href="#/places" data-sub="places">Venues &amp; travel</a>
+            <a href="#/guide" data-sub="guide">Ceremony guide</a>
+            <a href="#/groups" data-sub="groups">Photo groups</a>
+          </div>
+        </nav>
+        ${demoButtonHtml("top")}
+      </header>
+      <main id="g4-main" tabindex="-1"><div id="g4-view" class="g4-view"></div></main>
+      <nav class="g4-tabs" aria-label="Sections">
+        ${TABS.map(t=>`<a class="g4-tab" href="${t.href}" data-tab="${t.id}">${UI[t.icon]}<span>${esc(tabLabel(t))}</span></a>`).join("")}
+      </nav>
+      <div class="visually-hidden" aria-live="polite" id="g4-live"></div>
+      <dialog class="g4-sheet" id="g4-sheet" aria-labelledby="g4-sheet-title"><div class="g4-sheet-inner">
+        <div class="g4-sheet-grip" aria-hidden="true"></div>
+        <header class="g4-sheet-head"><div><p class="g4-sheet-kicker" id="g4-sheet-kicker"></p><h2 class="g4-sheet-title" id="g4-sheet-title"></h2></div>
+          <button type="button" class="g4-sheet-close" data-sheet-close aria-label="Close">${UI.close}</button></header>
+        <div class="g4-sheet-body" id="g4-sheet-body"></div>
+      </div></dialog>
+    </div>`;
+  wireSheet();
+}
+function themeKey(){
+  const r = state.route || {};
+  if(r.view === "event" && r.eventId) return eventAccent(ev(r.eventId));
+  if(r.view === "seating") return "reception";
+  if(r.view === "guide") return "wedding";
+  const earliest = guestEvents()[0];
+  if(getPhase() === "planning" || (earliest && now() < new Date(earliest.startTime))) return "countdown";
+  if(getPhase() === "post") return "farewell";
+  return eventAccent(guestRelevantEvent());
+}
+function updateChrome(){
+  const root = document.querySelector(".g4");
+  if(!root) return;
+  root.setAttribute("data-accent", themeKey());
+  root.setAttribute("data-sky", skyPhase());
+  root.setAttribute("data-view", (state.route||{}).view || "home");
+  const tab = tabOf((state.route||{}).view || "home");
+  document.querySelectorAll("[data-tab]").forEach(a=>{
+    const on = a.getAttribute("data-tab") === tab;
+    a.classList.toggle("is-on", on);
+    if(on) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
+  });
+  document.querySelectorAll("[data-sub]").forEach(a=>{
+    const on = a.getAttribute("data-sub") === (state.route||{}).view;
+    a.classList.toggle("is-on", on);
+    if(on) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
+  });
+  document.querySelectorAll(".g4-demo-time").forEach(s=>{ s.textContent = demoTimeText(); });
+}
+
+/* ---------------------------- Views ---------------------------- */
+const TITLES = {home:"", schedule:"Schedule", event:"", seating:"Find your table", guide:"Ceremony guide", more:"More", places:"Venues & travel", groups:"Photo groups"};
+function renderView(entering){
+  const el = document.getElementById("g4-view");
+  const r = state.route || {view:"home"};
+  const fns = {home:renderHome, schedule:renderSchedule, event:renderEvent, seating:renderSeating, guide:renderGuide, more:renderMore, places:renderPlaces, groups:renderGroups};
+  (fns[r.view] || renderHome)(el);
+  const couple = data.wedding.coupleNames;
+  const pageTitle = r.view === "event" ? (ev(r.eventId)||{}).title : TITLES[r.view];
+  document.title = `${pageTitle ? pageTitle + " · " : ""}Wedding Guest View Demo · ${couple}`;
+  if(entering && !reducedMotion()){
+    el.classList.remove("is-entering"); void el.offsetWidth; el.classList.add("is-entering");
+  }
+}
+
+/* ---------------------------- Today (home) ---------------------------- */
+/* One model, five states: countdown, upcoming, live, between days, after. */
+const RECEPTION_SEATED_BY = "19:35"; // after the grand entrances, "Find my table" gives way
+function homeModel(){
+  const phase = getPhase();
+  const events = guestEvents();
+  if(phase === "planning"){
+    const b = weddingWeekBounds();
+    const first = events[0];
+    const days = daysUntil(b.start);
+    return {state:"countdown", accent:"countdown",
+      eyebrow:`${fmtDate(b.start+"T00:00:00",{month:'long',day:'numeric'})}–${fmtDate(b.end+"T00:00:00",{day:'numeric'})}, ${fmtDate(b.end+"T00:00:00",{year:'numeric'})} · ${esc(data.wedding.city||"")}`,
+      titleHtml: coupleTitleHtml(), title: data.wedding.coupleNames,
+      big: {num: days, unit: `day${days===1?"":"s"} to go`},
+      line: first ? `The weekend begins with <b>${esc(first.title)}</b>, ${esc(fmtDate(first.startTime,{weekday:'long', month:'long', day:'numeric'}))}.` : "",
+      primary:{label:"See the schedule", href:"#/schedule", route:{view:"schedule"}},
+      secondary:{label:"Venues, parking and shuttles", href:"#/places", route:{view:"places"}},
+      next: first ? {label:"First up", title:first.title, when:`${fmtDate(first.startTime,{weekday:'short',month:'short',day:'numeric'})}, ${fmtTime(first.startTime)}`, event:first.id} : null};
+  }
+  if(phase === "post") return postModel("Four days, six celebrations, and you were part of every one.");
+  const cur = guestCurrentItem();
+  const live = guestLiveEvent();
+  const e = cur ? ev(cur.eventId) : live;
+  if(e){
+    const venue = venueOf(e.venueId);
+    const m = {state:"live", accent:eventAccent(e), eventId:e.id, venue,
+      eyebrow:`Now at the ${esc(e.title)}`, title: cur ? displayTitle(cur) : e.title, curId: cur ? cur.id : null,
+      when: cur ? `Until ${fmtTime(new Date(Math.min(spanEndOf(cur), new Date(e.endTime).getTime())))}` : `Until ${fmtTime(e.endTime)}`};
+    m.titleHtml = esc(m.title);
+    if(e.id === VIDHI_EVENT_ID){
+      const tracks = vidhiComputeTracks(guestTimelineForEvent(e.id));
+      if(tracks && tracks.isDual){ m.tracks = tracks; m.title = e.title; m.titleHtml = esc(e.title); m.curId = null; m.eyebrow = "Now, in both homes at once"; m.when = `Until ${fmtTime(e.endTime)}`; }
+    }
+    m.primary = primaryFor(m, e, venue);
+    m.next = m.tracks ? null : nextFor(e);
+    return m;
+  }
+  const upcoming = events.find(x=>new Date(x.startTime).getTime() > now().getTime());
+  if(upcoming){
+    const venue = venueOf(upcoming.venueId);
+    const sameDay = isSameDay(new Date(upcoming.startTime), now());
+    const m = {state:"upcoming", accent:eventAccent(upcoming), eventId:upcoming.id, venue,
+      eyebrow: sameDay ? `Next, today at ${fmtTime(upcoming.startTime)}` : `Next, ${esc(relativeDayPhrase(upcoming.startTime).replace(/^Tomorrow$/,"tomorrow"))} at ${fmtTime(upcoming.startTime)}`,
+      title: upcoming.title, titleHtml: esc(upcoming.title),
+      when: sameDay ? humanCountdown(upcoming.startTime).replace(/^in /, "Starts in ") : eventRangeLabel(upcoming)};
+    const soon = sameDay && minutesUntil(upcoming.startTime) <= 180;
+    m.primary = soon && venue ? {label:"Getting there", venue:venue.id} : {label:"See the program", href:routeHash({view:"event", eventId:upcoming.id}), route:{view:"event", eventId:upcoming.id}};
+    const after = events.find(x=>new Date(x.startTime).getTime() > new Date(upcoming.startTime).getTime());
+    m.next = after ? {label:"After that", title:after.title, when:`${relativeDayPhrase(after.startTime)}, ${fmtTime(after.startTime)}`, event:after.id} : null;
+    return m;
+  }
+  return postModel("That was the last celebration. Thank you for being part of it.");
+}
+function postModel(lede){
+  const g = memoriesHref();
+  return {state:"post", accent:"farewell", eyebrow:"With love, " + esc(data.wedding.coupleNames), title:"Thank you", titleHtml:"Thank you", line: esc(lede),
+    primary: g ? {label:"Explore the memories", href:g, external:false} : (data.wedding.hashtag ? {label:`Copy ${data.wedding.hashtag}`, copy:true} : null),
+    secondary: g && data.wedding.hashtag ? {label:`Copy ${data.wedding.hashtag}`, copy:true} : null,
+    next:null};
+}
+function memoriesHref(){
+  /* The Gallery is a sibling demo on the portfolio only. Standalone, there is
+     nowhere to send guests, so the hashtag stands in. */
+  return /\/demos\/wedding-guest(?:\.html)?\/?$/.test(location.pathname) ? "/demos/wedding-gallery" : null;
+}
+function primaryFor(m, e, venue){
+  const t = now().getTime();
+  const started = (t - new Date(e.startTime).getTime()) / 60000;
+  if(e.id === "event_reception" && (data.seatingTables||[]).length && t < new Date(`${e.startTime.slice(0,10)}T${RECEPTION_SEATED_BY}:00`).getTime())
+    return {label:"Find my table", href:"#/seating", route:{view:"seating"}, focusSeat:true};
+  if(started < 20 && venue) return {label:"Getting there", venue:venue.id};
+  if(e.id === "event_wedding" && guideCurrentIndex() >= 0) return {label:"Follow the ceremony", href:"#/guide", route:{view:"guide"}};
+  return {label:"See the program", href:routeHash({view:"event", eventId:e.id}), route:{view:"event", eventId:e.id}};
+}
+function nextFor(e){
+  const next = guestUpcomingItem();
+  if(next && next.eventId === e.id) return {label:"Next", title:displayTitle(next), when:`${fmtTime(next.time)} · ${humanCountdown(next.time)}`, moment:next.id};
+  const nextEvent = guestEvents().find(x=>new Date(x.startTime).getTime() > now().getTime());
+  if(nextEvent){
+    const sameDay = isSameDay(new Date(nextEvent.startTime), now());
+    return {label:"Next", title:nextEvent.title, when: sameDay ? fmtTime(nextEvent.startTime) : `${relativeDayPhrase(nextEvent.startTime)}, ${fmtTime(nextEvent.startTime)}`, event:nextEvent.id};
+  }
+  return {label:"Next", title:"That’s the last moment of the weekend", when:"", none:true};
+}
+function actionHtml(a, cls, key){
+  if(!a) return "";
+  const k = `data-key="${key}"`;
+  if(a.copy) return `<button type="button" class="${cls}" data-copy-hashtag ${k}><span class="lbl">${UI.copy}<span>${esc(a.label)}</span></span><span class="done" aria-hidden="true">${UI.check} Copied</span></button>`;
+  if(a.venue) return `<button type="button" class="${cls}" data-venue="${esc(a.venue)}" ${k} aria-haspopup="dialog"><span class="lbl"><span>${esc(a.label)}</span>${UI.arrow}</span></button>`;
+  return `<a class="${cls}" href="${esc(a.href)}" ${a.route ? `data-route='${esc(JSON.stringify(a.route))}'` : ""} ${a.focusSeat ? "data-focus-seat" : ""} ${k}><span class="lbl"><span>${esc(a.label)}</span>${UI.arrow}</span></a>`;
+}
+function tracksHtml(tracks){
+  const side = (key, s)=>`<div class="g4-side-track">
+      <dt>${esc(sideLabel(key))}</dt>
+      <dd>${s.current ? `<button type="button" class="g4-link" data-moment="${esc(s.current.id)}" aria-haspopup="dialog">${esc(vidhiStripSidePrefix(displayTitle(s.current)))}</button>` : `<span class="g4-quiet">Not started yet</span>`}
+      ${s.next ? `<span class="g4-track-next">Then ${esc(vidhiStripSidePrefix(displayTitle(s.next)))}, ${fmtTime(s.next.time)}</span>` : ""}</dd>
+    </div>`;
+  return `<dl class="g4-tracks">${side("partnerOne", tracks.partnerOne)}${side("partnerTwo", tracks.partnerTwo)}</dl>
+    <p class="g4-merge">Together again for ${esc(vidhiStripSidePrefix(displayTitle(tracks.merge)).toLowerCase())} at ${fmtTime(tracks.merge.time)}</p>`;
+}
+function nextRowHtml(n){
+  if(!n) return "";
+  if(n.none) return `<p class="g4-next is-static"><span class="g4-next-label">${esc(n.label)}</span><span class="g4-next-title">${esc(n.title)}</span></p>`;
+  const attr = n.moment ? `data-moment="${esc(n.moment)}"` : `data-event-sheet="${esc(n.event)}"`;
+  return `<button type="button" class="g4-next" ${attr} data-key="home-next" aria-haspopup="dialog">
+      <span class="g4-next-label">${esc(n.label)}</span>
+      <span class="g4-next-main"><span class="g4-next-title">${esc(n.title)}</span>${n.when ? `<span class="g4-next-when">${esc(n.when)}</span>` : ""}</span>
+      ${UI.chev}
+    </button>`;
+}
+function homeKey(m){ return `${m.state}|${m.title}|${m.eventId||""}`; }
+function homeHtml(){
+  const m = homeModel();
+  const titleIsButton = m.state === "live" && m.curId;
+  const title = titleIsButton
+    ? `<button type="button" class="g4-title-btn" data-moment="${esc(m.curId)}" data-key="home-title" aria-haspopup="dialog">${m.titleHtml}</button>`
+    : m.titleHtml;
+  const venueBtn = m.venue ? `<button type="button" class="g4-place" data-venue="${esc(m.venue.id)}" data-key="home-venue" aria-haspopup="dialog">${UI.pin}<span>${esc(m.venue.name)}</span><span class="visually-hidden">: address and parking</span></button>` : "";
+  return `<section class="g4-home is-${m.state}" data-accent="${m.accent}" data-home-key="${esc(homeKey(m))}" aria-labelledby="g4-home-title">
+      <div class="g4-art" aria-hidden="true">${motifSvg(m.accent)}</div>
+      <p class="g4-eyebrow">${m.state === "live" ? '<span class="g4-pulse" aria-hidden="true"></span>' : ""}${m.eyebrow}</p>
+      <h1 class="g4-title" id="g4-home-title" tabindex="-1">${title}</h1>
+      ${m.big ? `<p class="g4-count"><span class="g4-count-num">${m.big.num}</span> <span class="g4-count-unit">${esc(m.big.unit)}</span></p>` : ""}
+      ${m.when || venueBtn ? `<p class="g4-when">${m.when ? `<span>${esc(m.when)}</span>` : ""}${venueBtn}</p>` : ""}
+      ${m.line ? `<p class="g4-line">${m.line}</p>` : ""}
+      ${m.tracks ? tracksHtml(m.tracks) : ""}
+      <div class="g4-act">${actionHtml(m.primary, "g4-primary", "home-primary")}${m.secondary ? actionHtml(m.secondary, "g4-secondary", "home-secondary") : ""}</div>
+      ${m.next ? nextRowHtml(m.next) : '<span class="g4-foot-space" aria-hidden="true"></span>'}
     </section>`;
 }
-function guestPhotoDisabledCardHtml(event){
-  return photoToolHtml("", "Photo sharing starts at the family ceremony",
-    "We can’t wait to see the celebration through your eyes — the shared camera opens once the family ceremony begins.",
-    `<button class="tool-action" type="button" disabled aria-disabled="true">Check back tomorrow</button>`,
-    `Photo sharing for ${event.title} — check back tomorrow`);
+/* Wide screens have room for the rest of today, quietly, beside the answer. */
+function todayAsideHtml(){
+  const tk = todayKey();
+  const items = guestTimeline().filter(it=>dayKeyOf(it) === tk);
+  if(!items.length || getPhase() !== "week") return "";
+  const t = now().getTime();
+  return `<aside class="g4-aside" aria-labelledby="g4-aside-title">
+      <h2 class="g4-aside-title" id="g4-aside-title">Today’s program</h2>
+      <ol class="g4-moments is-compact">${items.map(it=>momentRowHtml(it, {compact:true})).join("")}</ol>
+      <a class="g4-textlink" href="#/schedule" data-route='{"view":"schedule"}'>The whole weekend ${UI.arrow}</a>
+    </aside>`;
 }
-function guestPhotoComingSoonCardHtml(){
-  return photoToolHtml("Coming soon", "Event camera", "Photo sharing starts at the family ceremony.",
-    `<button class="tool-action" type="button" disabled aria-disabled="true">Check back in during the next event.</button>`);
+function renderHome(el){
+  el.innerHTML = `<div class="g4-home-wrap">${homeHtml()}${todayAsideHtml()}</div>`;
+  drawArt(el);
 }
-function guestLivePhotoCtaHtml(requestedEventId){
-  const liveEventId = guestLiveEventId();
-  if(!liveEventId){
-    if(!requestedEventId){
-      const earliest = guestEvents()[0];
-      if(earliest && now() < new Date(earliest.startTime)) return guestPhotoComingSoonCardHtml();
-    }
-    return "";
+function drawArt(scope){
+  scope.querySelectorAll(".g4-art .motif").forEach(svg=>{ if(!reducedMotion()) svg.classList.add("is-drawing"); });
+}
+
+/* ---------------------------- Moments ---------------------------- */
+function momentRowHtml(item, opts){
+  const o = opts || {};
+  const curr = isGuestMomentCurrent(item);
+  const past = !curr && now().getTime() >= spanEndOf(item);
+  const title = o.stripSide ? vidhiStripSidePrefix(displayTitle(item)) : displayTitle(item);
+  const hasMore = !!(item.guestNote || (item.guestSubMoments && item.guestSubMoments.length));
+  return `<li class="g4-moment ${curr?'is-now':''} ${past?'is-past':''}" data-clock-moment="${esc(item.id)}">
+      <button type="button" class="g4-moment-btn" data-moment="${esc(item.id)}" data-key="m-${esc(item.id)}" aria-haspopup="dialog">
+        <span class="g4-moment-time">${esc(displayTimeLabel(item))}</span>
+        <span class="g4-moment-title">${esc(title)}${curr ? '<span class="g4-now">Now</span>' : past ? '<span class="visually-hidden"> (earlier)</span>' : ""}</span>
+        ${hasMore && !o.compact ? `<span class="g4-moment-more" aria-hidden="true">${UI.chev}</span>` : ""}
+      </button>
+    </li>`;
+}
+
+/* ---------------------------- Schedule ---------------------------- */
+function renderSchedule(el){
+  const days = guestDayGroups();
+  const sel = state.scheduleDay && days.some(d=>d.id === state.scheduleDay) ? state.scheduleDay : defaultScheduleDay();
+  state.scheduleDay = sel;
+  const tk = todayKey();
+  const day = days.find(d=>d.id === sel);
+  el.innerHTML = `
+    <header class="g4-page-head">
+      <h1 class="g4-page-title" tabindex="-1">Schedule</h1>
+      <p class="g4-page-sub">${guestEvents().length} celebrations over ${days.length} days</p>
+    </header>
+    <div class="g4-days" role="tablist" aria-label="Choose a day">
+      ${days.map(d=>`<button type="button" role="tab" class="g4-day ${d.id===sel?'is-on':''}" data-day="${d.id}" aria-selected="${d.id===sel}" aria-controls="g4-day-panel" tabindex="${d.id===sel?0:-1}" data-key="day-${d.id}">
+        <span class="g4-day-dow">${esc(d.id===tk ? "Today" : fmtDate(d.id+"T12:00:00",{weekday:'short'}))}</span><span class="g4-day-num">${esc(fmtDate(d.id+"T12:00:00",{day:'numeric'}))}</span></button>`).join("")}
+    </div>
+    <div class="g4-day-panel" id="g4-day-panel" role="tabpanel" aria-label="${esc(day ? dayLabelLong(day.id) : "")}">
+      <p class="g4-day-label">${esc(day ? dayLabelLong(day.id) : "")}</p>
+      ${day ? `<ul class="g4-events">${day.events.map(eventRowHtml).join("")}</ul>` : `<p class="g4-empty">The schedule will be posted soon.</p>`}
+    </div>`;
+}
+function eventRowHtml(e){
+  const st = eventStatus(e);
+  const venue = venueOf(e.venueId);
+  return `<li><a class="g4-event-row is-${st}" href="${routeHash({view:'event', eventId:e.id})}" data-route='${esc(JSON.stringify({view:"event", eventId:e.id}))}' data-accent="${eventAccent(e)}" data-key="ev-${e.id}" data-status-event="${e.id}">
+      <span class="g4-event-time">${fmtTime(e.startTime)}</span>
+      <span class="g4-event-copy"><span class="g4-event-title">${esc(e.title)}</span><span class="g4-event-meta">${st === "live" ? '<span class="g4-now">Now</span>' : st === "past" ? "Ended · " : ""}${venue ? esc(venue.name) : "Venue to be announced"}</span></span>
+      <span class="g4-event-art" aria-hidden="true">${motifSvg(eventAccent(e), "is-mini")}</span>
+    </a></li>`;
+}
+function eventProgramHtml(e){
+  const items = guestTimelineForEvent(e.id);
+  const tracks = e.id === VIDHI_EVENT_ID ? vidhiComputeTracks(items) : null;
+  const list = arr => `<ol class="g4-moments">${arr.map(it=>momentRowHtml(it, {stripSide: !!tracks})).join("")}</ol>`;
+  if(tracks){
+    const s = vidhiScheduleSections(tracks);
+    return `${s.shared.length ? `<h3 class="g4-sub">Together first</h3>${list(s.shared)}` : ""}
+      <div class="g4-split">
+        <div><h3 class="g4-sub">${esc(sideLabel("partnerOne"))}</h3>${s.partnerOne.length ? list(s.partnerOne) : '<p class="g4-empty">Nothing scheduled yet.</p>'}</div>
+        <div><h3 class="g4-sub">${esc(sideLabel("partnerTwo"))}</h3>${s.partnerTwo.length ? list(s.partnerTwo) : '<p class="g4-empty">Nothing scheduled yet.</p>'}</div>
+      </div>
+      <h3 class="g4-sub">Together again</h3>${list([s.merge, ...s.together])}`;
   }
-  if(requestedEventId && requestedEventId !== liveEventId) return "";
-  const event = ev(liveEventId);
-  if(!event) return "";
-  if(event.id === MEHNDI_EVENT_ID) return guestPhotoDisabledCardHtml(event);
-  const config = guestPhotoLinkForEvent(liveEventId);
+  return items.length ? list(items) : `<p class="g4-empty">Details coming soon.</p>`;
+}
+function renderEvent(el){
+  const e = ev(state.route.eventId);
+  if(!e){ navigate({view:"schedule"}, {replace:true}); return; }
+  const venue = venueOf(e.venueId);
+  const events = guestEvents();
+  const idx = events.findIndex(x=>x.id === e.id);
+  const prev = events[idx-1], next = events[idx+1];
+  const st = eventStatus(e);
+  const shuttles = guestFacingTransportation(e.id);
+  const links = [];
+  if(e.id === "event_wedding"){
+    links.push(`<a class="g4-row-link" href="#/guide" data-route='{"view":"guide"}' data-key="ev-guide"><span><b>Ceremony guide</b><small>What each ritual means, as it happens</small></span>${UI.chev}</a>`);
+    links.push(`<a class="g4-row-link" href="#/groups" data-route='{"view":"groups"}' data-key="ev-groups"><span><b>Photo groups</b><small>Find your group for photos after lunch</small></span>${UI.chev}</a>`);
+  }
+  if(e.id === "event_reception" && (data.seatingTables||[]).length){
+    links.push(`<a class="g4-row-link" href="#/seating" data-route='{"view":"seating"}' data-key="ev-seat"><span><b>Find your table</b><small>Search your name, see the room</small></span>${UI.chev}</a>`);
+  }
+  el.innerHTML = `
+    <a class="g4-back" href="#/schedule" data-back='{"view":"schedule"}' data-key="ev-back">${UI.back}<span>Schedule</span></a>
+    <header class="g4-event-head" data-accent="${eventAccent(e)}">
+      <div class="g4-art is-small" aria-hidden="true">${motifSvg(eventAccent(e))}</div>
+      <p class="g4-eyebrow">${st === "live" ? '<span class="g4-pulse" aria-hidden="true"></span>Happening now · ' : st === "past" ? "Earlier · " : ""}${esc(fmtDate(e.startTime,{weekday:'long', month:'long', day:'numeric'}))}</p>
+      <h1 class="g4-title is-page" tabindex="-1">${esc(e.title)}</h1>
+      <p class="g4-when"><span>${eventRangeLabel(e)}</span>${venue ? `<button type="button" class="g4-place" data-venue="${esc(venue.id)}" data-key="ev-venue" aria-haspopup="dialog">${UI.pin}<span>${esc(venue.name)}</span><span class="visually-hidden">: address and parking</span></button>` : ""}</p>
+      <p class="g4-line is-voice">${esc(eventLine(e))}</p>
+    </header>
+    ${links.length ? `<nav class="g4-row-links" aria-label="For this event">${links.join("")}</nav>` : ""}
+    <section class="g4-section" aria-labelledby="g4-prog">
+      <h2 class="g4-h2" id="g4-prog">The program</h2>
+      ${eventProgramHtml(e)}
+      ${shuttles.length ? `<p class="g4-note">${shuttles.map(s=>`Shuttle: ${esc(s.guestInstructions || `${fmtTime(s.departureTime)} from ${venueOf(s.pickupVenueId)?.name || "the lobby"}`)}`).join(" ")}</p>` : ""}
+    </section>
+    <div id="g4-camera">${livePhotoHtml(e.id)}</div>
+    <nav class="g4-hop" aria-label="Other celebrations">
+      ${prev ? `<a class="g4-hop-link is-prev" href="${routeHash({view:'event', eventId:prev.id})}" data-route='${esc(JSON.stringify({view:"event", eventId:prev.id}))}' data-replace><span class="g4-hop-dir">${UI.back} Before</span><span class="g4-hop-title">${esc(prev.title)}</span></a>` : "<span></span>"}
+      ${next ? `<a class="g4-hop-link is-next" href="${routeHash({view:'event', eventId:next.id})}" data-route='${esc(JSON.stringify({view:"event", eventId:next.id}))}' data-replace><span class="g4-hop-dir">After ${UI.chev}</span><span class="g4-hop-title">${esc(next.title)}</span></a>` : "<span></span>"}
+    </nav>`;
+  drawArt(el);
+}
+
+/* Event camera: shown only for the one live event with a checked-in https
+   link (none in this demo dataset, so nothing renders). Mehndi never has
+   one: photo sharing starts at the family ceremony. */
+function livePhotoHtml(eventId){
+  const liveId = guestLiveEventId();
+  if(!liveId || liveId !== eventId || eventId === MEHNDI_EVENT_ID) return "";
+  const config = guestPhotoLinkForEvent(liveId);
   if(!config) return "";
-  const qr = typeof config.qrImageUrl === "string" && /^(?:https:\/\/|qr\/)/i.test(config.qrImageUrl)
-    ? `<details class="tool-qr"><summary>Show QR code</summary><img src="${esc(config.qrImageUrl)}" alt="QR code for the ${esc(event.title)} event camera"></details>`
-    : "";
-  return photoToolHtml(`<span class="live-dot" aria-hidden="true"></span>Live at ${esc(event.title)}`, "Take a photo with us",
-    "Capture and share the moments that stand out to you." + qr,
-    `<a class="tool-action is-primary" href="${esc(config.url)}" target="_blank" rel="noopener" aria-label="Open the ${esc(event.title)} event camera to add photos (opens in a new tab)">Open event camera ${UI_ICONS.arrow}</a>`);
+  const e = ev(liveId);
+  return `<section class="g4-section" aria-label="Event camera"><a class="g4-row-link" href="${esc(config.url)}" target="_blank" rel="noopener"><span><b>Take a photo with us</b><small>Opens the ${esc(e.title)} event camera in a new tab</small></span>${UI.arrow}</a></section>`;
 }
 
 /* ---------------------------- Seating ---------------------------- */
@@ -1026,35 +1310,31 @@ function hallWalk(n){
   if(x < 400) return `M400 548V428H226V${y}H192`;
   return `M400 548V428H574V${y}H608`;
 }
-function hallPlanSvg(yours, opts){
-  const o = opts || {};
+function hallPlanSvg(yours){
   const tables = data.seatingTables || [];
-  return `<svg class="hall ${o.cls||''}" viewBox="0 0 800 580" role="img" aria-label="${yours ? `Room plan with table ${yours} highlighted and the walk from the entrance` : "Room plan of the reception hall"}">
+  return `<svg class="hall" viewBox="0 0 800 580" role="img" aria-label="${yours ? `Room plan with table ${yours} highlighted and the walk from the entrance` : "Room plan of the reception hall"}">
       <rect class="hall-room" x="20" y="20" width="760" height="530" rx="28"/>
       <rect class="hall-stage" x="300" y="56" width="200" height="54" rx="10"/><text class="hall-label" x="400" y="90">Stage</text>
       <rect class="hall-floor" x="280" y="160" width="240" height="230" rx="18"/><text class="hall-label" x="400" y="281">Dance floor</text>
       ${yours ? `<path class="hall-walk" pathLength="1" d="${hallWalk(yours)}"/>` : ""}
       ${tables.map(t=>{ const c = HALL_TABLES[t.number]; if(!c) return ""; const mine = t.number === yours;
-        return `<g class="hall-table ${mine?'is-yours':''}"><circle cx="${c[0]}" cy="${c[1]}" r="40"/>${mine ? `<circle class="hall-glow" cx="${c[0]}" cy="${c[1]}" r="40"/>` : ""}<text x="${c[0]}" y="${c[1]+9}">${t.number}</text></g>`; }).join("")}
+        return `<g class="hall-table ${mine?'is-yours':''}"><circle cx="${c[0]}" cy="${c[1]}" r="40"/><text x="${c[0]}" y="${c[1]+9}">${t.number}</text></g>`; }).join("")}
       <path class="hall-door" d="M360 550h80"/><text class="hall-label is-small" x="400" y="574">Entrance</text>
     </svg>`;
 }
-let seatFinderSeq = 0;
+let seatSeq = 0;
 function seatFinderHtml(opts){
   const o = opts || {};
-  const id = `seat-finder-${++seatFinderSeq}`;
+  const id = `seat-${++seatSeq}`;
   const tables = data.seatingTables || [];
-  return `<div class="seat-finder ${o.compact ? 'is-compact' : ''}" data-seat-finder>
-    <label class="seat-label" for="${id}">${esc(o.label || "Find your table")}</label>
-    <div class="seat-field">
-      <span class="seat-field-icon">${UI_ICONS.search}</span>
-      <input id="${id}" class="seat-input" type="search" inputmode="search" placeholder="Type your name" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="search" aria-describedby="${id}-hint">
-    </div>
-    <p class="seat-hint" id="${id}-hint">First name, last name or a close spelling works.</p>
-    <div class="seat-result" data-seat-result aria-live="polite"></div>
-    ${o.withList ? `<details class="seat-browse" data-seat-browse><summary>Browse all ${tables.length} tables</summary>
-      <div class="seat-browse-list">${tables.map(t=>`<div class="seat-browse-table" data-seat-table="${t.number}"><h3>Table ${t.number}<span>${t.guests.length} guests</span></h3><ul>${t.guests.map(n=>`<li>${esc(n)}</li>`).join("")}</ul></div>`).join("")}</div>
-    </details>` : ""}
+  return `<div class="g4-finder" data-seat-finder>
+    <label class="g4-field-label" for="${id}">${esc(o.label || "Your name")}</label>
+    <div class="g4-field">${UI.search}<input id="${id}" class="g4-input" type="search" inputmode="search" placeholder="Start typing your name" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="search" aria-describedby="${id}-hint"></div>
+    <p class="g4-hint" id="${id}-hint">First or last name. A close spelling works too.</p>
+    <div class="g4-seat-result" data-seat-result aria-live="polite"></div>
+    <details class="g4-browse" data-seat-browse><summary>Browse all ${tables.length} tables</summary>
+      <div class="g4-browse-list">${tables.map(t=>`<div class="g4-browse-table" data-seat-table="${t.number}"><h3>Table ${t.number}</h3><ul>${t.guests.map(n=>`<li>${esc(n)}</li>`).join("")}</ul></div>`).join("")}</div>
+    </details>
   </div>`;
 }
 function tablemates(match){
@@ -1062,36 +1342,33 @@ function tablemates(match){
   if(!table) return "";
   const others = table.guests.filter(n=>n !== match.name).map(n=>n.split(" ")[0]);
   if(!others.length) return "";
-  const shown = others.slice(0,3);
-  const rest = others.length - shown.length;
+  const shown = others.slice(0,3), rest = others.length - shown.length;
   return `With ${shown.map(esc).join(", ")}${rest ? ` and ${rest} more` : ""}`;
 }
 function placeCardHtml(match){
-  const tables = data.seatingTables || [];
-  return `<div class="place-card" role="group" aria-label="${esc(match.name)}, table ${match.number}" tabindex="-1">
-    <div class="place-card-tent" aria-hidden="true"><span class="place-card-crest">${motifSvg("reception","is-mini")}</span></div>
-    <div class="place-card-body">
-      <span class="place-card-name">${esc(match.name)}</span>
-      <span class="place-card-label">Your table</span>
-      <span class="place-card-number">${match.number}</span>
-      <span class="place-card-mates">${tablemates(match)}</span>
+  const where = match.number <= 3 ? "Left of the dance floor" : match.number <= 6 ? "Right of the dance floor" : "In front, near the entrance";
+  return `<div class="g4-card" role="group" aria-label="${esc(match.name)}, table ${match.number}" tabindex="-1">
+    <div class="g4-card-top">
+      <span class="g4-card-name">${esc(match.name)}</span>
+      <span class="g4-card-label">Table</span>
+      <span class="g4-card-num">${match.number}</span>
+      <span class="g4-card-where">${esc(where)}</span>
+      <span class="g4-card-mates">${tablemates(match)}</span>
     </div>
-    <div class="place-card-plan">${hallPlanSvg(match.number, {cls:"is-card"})}
-      <p class="place-card-note">${match.number <= 3 ? "Left of the dance floor" : match.number <= 6 ? "Right of the dance floor" : "In front, by the entrance"} · Table ${match.number} of ${tables.length}</p></div>
+    <div class="g4-card-plan">${hallPlanSvg(match.number)}</div>
   </div>`;
 }
 function wireSeatFinders(scope){
   scope.querySelectorAll("[data-seat-finder]").forEach(finder=>{
-    const input = finder.querySelector(".seat-input");
+    const input = finder.querySelector(".g4-input");
     const out = finder.querySelector("[data-seat-result]");
     let lastKey = "";
     const show = (match, celebrate)=>{
       out.innerHTML = placeCardHtml(match);
       finder.querySelectorAll("[data-seat-table]").forEach(t=>t.classList.toggle("is-yours", +t.getAttribute("data-seat-table") === match.number));
-      if(celebrate) setTimeout(()=>petalBurst(out.querySelector(".place-card-number")), 420);
+      if(celebrate) setTimeout(()=>petalBurst(out.querySelector(".g4-card-num")), 380);
     };
     input.addEventListener("focus", ()=>{
-      /* Phones: keep the field and its answer above the keyboard. */
       if(window.innerWidth < 720) setTimeout(()=>input.scrollIntoView({block:"start", behavior: reducedMotion() ? "auto" : "smooth"}), 260);
     });
     input.addEventListener("input", ()=>{
@@ -1101,500 +1378,62 @@ function wireSeatFinders(scope){
       const key = matches.map(m=>m.name+m.number).join("|") || "none";
       if(key === lastKey) return;
       lastKey = key;
-      if(!matches.length){
-        out.innerHTML = `<p class="seat-none">We couldn’t find “${esc(raw.trim())}”. Try a shorter spelling${finder.querySelector("[data-seat-browse]") ? ", or browse the full list below" : ""}.</p>`;
-        return;
-      }
+      if(!matches.length){ out.innerHTML = `<p class="g4-none">We couldn’t find “${esc(raw.trim())}”. Try a shorter spelling, or browse the tables below.</p>`; return; }
       if(matches.length === 1){ show(matches[0], true); return; }
-      out.innerHTML = `<div class="seat-choices"><p class="seat-choices-head">${matches.length} guests match — tap your name</p>${matches.slice(0,8).map((m,i)=>`<button type="button" class="seat-choice" data-seat-choice="${i}"><span>${esc(m.name)}</span><span class="seat-choice-table">Table ${m.number}</span></button>`).join("")}</div>`;
+      out.innerHTML = `<p class="g4-choices-head">${matches.length} guests match. Tap your name.</p><ul class="g4-choices">${matches.slice(0,8).map((m,i)=>`<li><button type="button" class="g4-choice" data-seat-choice="${i}"><span>${esc(m.name)}</span><span class="g4-choice-table">Table ${m.number}</span></button></li>`).join("")}</ul>`;
       out.querySelectorAll("[data-seat-choice]").forEach(b=>b.addEventListener("click", ()=>{
         show(matches[+b.getAttribute("data-seat-choice")], true);
-        out.querySelector(".place-card")?.focus();
+        out.querySelector(".g4-card")?.focus();
       }));
     });
-    input.addEventListener("keydown", e=>{ if(e.key === "Enter"){ input.blur(); } });
+    input.addEventListener("keydown", e=>{ if(e.key === "Enter") input.blur(); });
   });
 }
-
-/* ---------------------------- The answer (Home, top) ---------------------------- */
-function factRow(label, valueHtml, extraClass){
-  return `<div class="fact ${extraClass||''}"><dt>${esc(label)}</dt><dd>${valueHtml}</dd></div>`;
+function renderSeating(el){
+  const reception = ev("event_reception");
+  const venue = reception ? venueOf(reception.venueId) : null;
+  el.innerHTML = `
+    <header class="g4-page-head">
+      <h1 class="g4-page-title" tabindex="-1">Find your table</h1>
+      <p class="g4-page-sub">${reception ? `Reception, ${esc(fmtDate(reception.startTime,{weekday:'long'}))} at ${esc(venue ? venue.name : "")}. Tables open at 7:00 PM.` : ""}</p>
+    </header>
+    ${seatFinderHtml()}
+    <details class="g4-browse is-room"><summary>See the room</summary>${hallPlanSvg(null)}</details>`;
+  wireSeatFinders(el);
 }
-function whereHtml(venue){
-  if(!venue) return `<span class="fact-main">To be announced</span>`;
-  const directions = venueHasUsableAddress(venue)
-    ? ` <a class="fact-link" href="https://maps.google.com/?q=${encodeURIComponent(venue.address)}" target="_blank" rel="noopener">Directions ${UI_ICONS.arrow}</a>` : "";
-  return `<span class="fact-main">${esc(venue.name)}</span>${venue.address ? `<span class="fact-sub">${esc(venue.address)}</span>` : ""}${directions}`;
-}
-function shuttleFactHtml(event, upcomingOnly){
-  const list = guestFacingTransportation(event ? event.id : null).filter(t=>!upcomingOnly || new Date(t.departureTime).getTime() > now().getTime());
-  if(!list.length) return "";
-  return factRow("Shuttle", list.map(t=>`<span class="fact-main">${fmtTime(t.departureTime)} · ${esc(venueOf(t.pickupVenueId)?.name || "Pickup TBD")}</span><span class="fact-sub">${t.arrivalTime ? `Arrives ~${fmtTime(t.arrivalTime)} at ${esc(venueOf(t.destinationVenueId)?.name || "the venue")}. ` : ""}${t.guestInstructions ? esc(t.guestInstructions) : ""}</span>`).join(""));
-}
-function vidhiAnswerTracksHtml(tracks){
-  const col = (key, side)=>`<div class="track">
-      <span class="track-label">${esc(sideLabel(key))}</span>
-      ${side.current ? `<span class="track-now"><span class="tag tag-now">Now</span>${esc(vidhiStripSidePrefix(displayTitle(side.current)))}</span>` : `<span class="track-now is-pending">Not started yet</span>`}
-      ${side.next ? `<span class="track-next"><span class="tag">Next</span>${esc(vidhiStripSidePrefix(displayTitle(side.next)))} <span class="track-when">${countdownLabel(side.next.time)}</span></span>` : ""}
-    </div>`;
-  return `<div class="answer-tracks" aria-label="Two sides, running in parallel">
-      <span class="answer-tracks-label">Two homes, two rituals, at the same time</span>
-      <div class="tracks">${col("partnerOne", tracks.partnerOne)}${col("partnerTwo", tracks.partnerTwo)}</div>
-      <p class="tracks-merge"><span class="merge-knot" aria-hidden="true"></span>Together at ${esc(vidhiStripSidePrefix(displayTitle(tracks.merge)))} · ${fmtTime(tracks.merge.time)} ${countdownLabel(tracks.merge.time)}</p>
-    </div>`;
-}
-function answerModel(){
-  const phase = getPhase();
-  if(phase === "planning"){
-    const bounds = weddingWeekBounds();
-    const first = guestEvents()[0];
-    const days = daysUntil(bounds.start);
-    const venue = first ? venueOf(first.venueId) : null;
-    return {state:"countdown", art:"countdown", kicker:"We’re getting married", titleHtml: coupleTitleHtml(), title: data.wedding.coupleNames,
-      lead: `<p class="countdown" aria-label="${days} days to go"><span class="countdown-num">${days}</span><span class="countdown-unit">day${days===1?'':'s'} until the ${esc(first ? first.title : "celebration")}</span></p>`,
-      facts: factRow("When", `<span class="fact-main">${fmtDate(bounds.start+"T00:00:00",{month:'long',day:'numeric'})} – ${fmtDate(bounds.end+"T00:00:00",{month:'long',day:'numeric',year:'numeric'})}</span><span class="fact-sub">${guestEvents().length} celebrations across ${guestDayGroups().length} days</span>`)
-        + (venueCity(venue) ? factRow("Where", `<span class="fact-main">${esc(venueCity(venue))}</span><span class="fact-sub">Four venues, a short drive apart</span>`) : "")
-        + (first ? factRow("First up", `<span class="fact-main">${esc(first.title)}</span><span class="fact-sub">${esc(fmtDate(first.startTime,{weekday:'long',month:'long',day:'numeric'}))} · ${fmtTime(first.startTime)} · ${esc(venue ? venue.name : "Venue TBD")}</span>`) : ""),
-      next:"", eventId: first ? first.id : null, venueId: first ? first.venueId : null};
-  }
-  if(phase === "post"){
-    return {state:"post", art:"farewell", kicker:"With love", title:"Thank you", titleHtml:"Thank you",
-      facts:`<p class="answer-lede">Four days, six celebrations, and you were part of them. ${esc(data.wedding.coupleNames)} are so grateful.</p>`, next:"", eventId:null};
-  }
-  const cur = guestCurrentItem();
-  const liveEvent = guestLiveEvent();
-  const event = cur ? ev(cur.eventId) : liveEvent;
-  if(event){
-    const venue = venueOf(event.venueId);
-    let kicker = `Happening now · ${esc(event.title)}`;
-    let title = cur ? displayTitle(cur) : event.title;
-    let tracksHtml = "";
-    if(event.id === VIDHI_EVENT_ID){
-      const tracks = vidhiComputeTracks(guestTimelineForEvent(event.id));
-      if(tracks && tracks.isDual){ tracksHtml = vidhiAnswerTracksHtml(tracks); title = event.title; kicker = `Happening now · ${esc(event.title)}`; }
-    }
-    const when = cur
-      ? `<span class="fact-main">Started ${esc(displayTimeLabel(cur))}</span><span class="fact-sub">${esc(event.title)} until ${fmtTime(event.endTime)}</span>`
-      : `<span class="fact-main">${eventRangeLabel(event)}</span><span class="fact-sub">In progress</span>`;
-    const seat = event.id === "event_reception" && (data.seatingTables||[]).length
-      ? factRow("Your seat", seatFinderHtml({compact:true, label:"Type your name to find your table"}), "fact-seat") : "";
-    return {state:"live", art: artKey(event), kicker, title, titleHtml: esc(title), tracksHtml,
-      facts: factRow("When", when) + factRow("Where", whereHtml(venue)) + seat + shuttleFactHtml(event, true),
-      eventId: event.id, curId: cur ? cur.id : null, venueId: event.venueId};
-  }
-  const upcoming = guestEvents().find(e=>new Date(e.startTime).getTime() > now().getTime());
-  if(upcoming){
-    const venue = venueOf(upcoming.venueId);
-    const sameDay = isSameDay(new Date(upcoming.startTime), now());
-    const mins = minutesUntil(upcoming.startTime);
-    const lead = sameDay ? `<p class="countdown is-soon" aria-label="Starts ${countdownLabel(upcoming.startTime)}"><span class="countdown-num">${mins < 60 ? mins : `${Math.floor(mins/60)}<span class="countdown-sep">h</span>${String(mins%60).padStart(2,"0")}`}</span><span class="countdown-unit">${mins < 60 ? "minutes until we begin" : "until we begin"}</span></p>` : "";
-    return {state:"upcoming", art: artKey(upcoming), kicker: sameDay ? `Next today · ${fmtTime(upcoming.startTime)}` : `Next · ${esc(relativeDayPhrase(upcoming.startTime))}`, title: upcoming.title, titleHtml: esc(upcoming.title), lead,
-      facts: factRow("When", `<span class="fact-main">${esc(fmtDate(upcoming.startTime,{weekday:'long',month:'long',day:'numeric'}))}</span><span class="fact-sub">${eventRangeLabel(upcoming)}</span>`) + factRow("Where", whereHtml(venue)) + shuttleFactHtml(upcoming, true),
-      next: "", eventId: upcoming.id, venueId: upcoming.venueId};
-  }
-  return {state:"post", art:"farewell", kicker:"With love", title:"Thank you", titleHtml:"Thank you", facts:`<p class="answer-lede">That was the last celebration. Thank you for being part of it.</p>`, next:"", eventId:null};
-}
-/* ---------------------------- V3: glance, then details ---------------------------- */
-/* The home answers five questions at a glance (what's happening, what's
-   next, when, where, anything to do) and keeps everything else one tap away
-   in a sheet. Every action here has a working destination; anything that
-   would lead nowhere in this build (map links to fictional addresses, a
-   photo camera with no link) is left out rather than shown disabled. */
-const G3_ICONS = {
-  pin: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.4"/></svg>',
-  chevron: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>',
-  down: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>',
-  close: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>',
-  clock: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>'
-};
-const RECEPTION_SEATED_BY = "19:35"; // grand entrances: after this, "Find my table" gives way to "What's next"
-function momentRangeLabel(item){
-  const end = Math.min(spanEndOf(item), new Date(ev(item.eventId)?.endTime || item.time).getTime());
-  return end > new Date(item.time).getTime() ? `${fmtTime(item.time)} – ${fmtTime(new Date(end))}` : fmtTime(item.time);
-}
-function memoriesHref(){
-  /* The Gallery is a sibling demo on the portfolio only. Standalone, there is
-     nowhere to send guests, so the hashtag stands in. */
-  return /\/demos\/wedding-guest(?:\.html)?\/?$/.test(location.pathname) ? "/demos/wedding-gallery" : null;
-}
-function venueButtonHtml(venue, key){
-  if(!venue) return `<span class="g3-venue is-tba">Venue to be announced</span>`;
-  return `<button type="button" class="g3-venue" data-g3-venue="${esc(venue.id)}" data-return-key="${esc(key || "g3-venue")}">${G3_ICONS.pin}<span>${esc(venue.name)}</span><span class="visually-hidden">: address, parking and how to get there</span></button>`;
-}
-function g3PrimaryAction(m){
-  const e = m.eventId ? ev(m.eventId) : null;
-  const venue = m.venueId ? venueOf(m.venueId) : null;
-  const directions = venue ? {label: venueHasUsableAddress(venue) ? "Get directions" : "Getting there", attrs:`data-g3-venue="${esc(venue.id)}"`} : null;
-  if(m.state === "countdown") return {label:"Explore the schedule", href:"#/schedule", attrs:"data-route-schedule"};
-  if(m.state === "post"){
-    const g = memoriesHref();
-    if(g) return {label:"Explore memories", href:g, attrs:""};
-    return data.wedding.hashtag ? {label:`Copy ${data.wedding.hashtag}`, icon:"copy", attrs:"data-copy-hashtag", note:"Tag your photos so everyone can find them."} : null;
-  }
-  if(!e) return null;
-  const t = now().getTime();
-  if(m.state === "upcoming"){
-    const sameDay = isSameDay(new Date(e.startTime), now());
-    return sameDay && minutesUntil(e.startTime) <= 180 && directions ? directions : {label:"Explore the schedule", href:"#/schedule", attrs:"data-route-schedule"};
-  }
-  const started = (t - new Date(e.startTime).getTime()) / 60000;
-  if(e.id === "event_reception" && (data.seatingTables||[]).length && t < new Date(`${e.startTime.slice(0,10)}T${RECEPTION_SEATED_BY}:00`).getTime())
-    return {label:"Find my table", href:"#/seating", attrs:"data-g3-find-table"};
-  if(started < 20 && directions) return directions;
-  if(e.id === "event_wedding" && guideCurrentIndex() >= 0) return {label:"Follow the ceremony", href:"#/guide", attrs:`data-route-guide data-return-key="g3-primary"`};
-  return {label:"View what’s next", href:routeHash({view:'timeline', eventId:e.id}), attrs:`data-route-event="${esc(e.id)}" data-return-key="g3-primary"`};
-}
-function g3PrimaryHtml(m){
-  const a = g3PrimaryAction(m);
-  if(!a) return "";
-  const inner = a.icon ? `${UI_ICONS[a.icon]}<span>${esc(a.label)}</span>` : `<span>${esc(a.label)}</span>${UI_ICONS.arrow}`;
-  const el = a.href
-    ? `<a class="g3-primary" href="${esc(a.href)}" ${a.attrs}${/data-return-key/.test(a.attrs) ? "" : ' data-return-key="g3-primary"'}>${inner}</a>`
-    : `<button type="button" class="g3-primary" ${a.attrs} data-return-key="g3-primary">${inner}</button>`;
-  return `<div class="g3-actions">${el}${a.note ? `<p class="g3-action-note">${esc(a.note)}</p>` : ""}</div>`;
-}
-function g3NextHtml(m){
-  if(m.state === "post" || m.tracksHtml) return "";
-  if(m.state === "countdown"){
-    const first = guestEvents()[0];
-    return first ? `<button type="button" class="g3-next" data-g3-event="${esc(first.id)}" data-return-key="g3-next"><span class="g3-next-label">First up</span><span class="g3-next-title">${esc(first.title)}</span><span class="g3-next-when">${esc(fmtDate(first.startTime,{weekday:'short',month:'short',day:'numeric'}))}, ${fmtTime(first.startTime)}</span>${G3_ICONS.chevron}</button>` : "";
-  }
-  if(m.state === "upcoming") return "";
-  const next = guestUpcomingItem();
-  const nextEvent = guestEvents().find(e=>new Date(e.startTime).getTime() > now().getTime());
-  if(next && next.eventId === m.eventId){
-    const cd = countdownLabel(next.time);
-    return `<button type="button" class="g3-next" data-g3-moment="${esc(next.id)}" data-return-key="g3-next"><span class="g3-next-label">Up next</span><span class="g3-next-title">${esc(displayTitle(next))}</span><span class="g3-next-when">${esc(fmtTime(next.time))}${cd ? ` · ${cd}` : ""}</span>${G3_ICONS.chevron}</button>`;
-  }
-  if(nextEvent){
-    const sameDay = isSameDay(new Date(nextEvent.startTime), now());
-    return `<button type="button" class="g3-next" data-g3-event="${esc(nextEvent.id)}" data-return-key="g3-next"><span class="g3-next-label">Up next</span><span class="g3-next-title">${esc(nextEvent.title)}</span><span class="g3-next-when">${sameDay ? fmtTime(nextEvent.startTime) : `${esc(relativeDayPhrase(nextEvent.startTime))}, ${fmtTime(nextEvent.startTime)}`}</span>${G3_ICONS.chevron}</button>`;
-  }
-  return `<p class="g3-next is-static"><span class="g3-next-label">Up next</span><span class="g3-next-title">That’s the last moment of the weekend.</span></p>`;
-}
-/* Simplified progress: a thin line of steps, no labels to read. The words
-   ("3 of 8") carry the meaning; the steps are decoration. */
-function g3ProgressHtml(e, cur){
-  const items = guestTimelineForEvent(e.id);
-  if(items.length < 2 || !cur) return "";
-  const idx = items.findIndex(i=>i.id === cur.id);
-  if(idx < 0) return "";
-  return `<div class="g3-progress"><ol class="g3-steps" aria-hidden="true">${items.map((it,i)=>`<li class="${i<idx?'is-past':i===idx?'is-now':''}"></li>`).join("")}</ol><span class="g3-progress-label">${idx+1} of ${items.length} at ${esc(e.title)}</span></div>`;
-}
-function g3MetaHtml(m){
-  const e = m.eventId ? ev(m.eventId) : null;
-  const venue = m.venueId ? venueOf(m.venueId) : null;
-  if(m.state === "countdown"){
-    const b = weddingWeekBounds();
-    return `<p class="g3-meta"><span class="g3-when">${fmtDate(b.start+"T00:00:00",{month:'long',day:'numeric'})} – ${fmtDate(b.end+"T00:00:00",{month:'long',day:'numeric',year:'numeric'})}</span><span class="g3-where-plain">${esc(data.wedding.city || "")}</span></p>`;
-  }
-  if(m.state === "post" || !e) return "";
-  const cur = m.curId ? tlItem(m.curId) : null;
-  const when = m.state === "live"
-    ? (cur && !m.tracksHtml ? momentRangeLabel(cur) : `Until ${fmtTime(e.endTime)}`)
-    : (isSameDay(new Date(e.startTime), now()) ? eventRangeLabel(e) : `${esc(fmtDate(e.startTime,{weekday:'long',month:'long',day:'numeric'}))} · ${eventRangeLabel(e)}`);
-  return `<p class="g3-meta"><span class="g3-when">${when}</span>${venueButtonHtml(venue, "g3-venue")}</p>`;
-}
-function answerHtml(){
-  const m = answerModel();
-  const e = m.eventId ? ev(m.eventId) : null;
-  const cur = m.curId ? tlItem(m.curId) : null;
-  const titleInner = m.titleHtml || esc(m.title);
-  const tappable = m.state === "live" && cur && !m.tracksHtml;
-  const titleHtml = tappable
-    ? `<button type="button" class="g3-title-btn" data-g3-moment="${esc(cur.id)}" data-return-key="g3-title">${titleInner}<span class="g3-title-more" aria-hidden="true">${G3_ICONS.chevron}</span><span class="visually-hidden">: more about this moment</span></button>`
-    : titleInner;
-  return `<section class="answer folio g3-answer is-${m.state}" data-accent="${m.art}" data-answer-state="${m.state}" data-answer-key="${esc(m.state+':'+m.title)}" aria-labelledby="answer-title">
-      <div class="folio-art" aria-hidden="true">${motifSvg(m.art)}</div>
-      <div class="answer-top"><p class="answer-kicker">${m.state === "live" ? '<span class="live-dot" aria-hidden="true"></span>' : ""}${m.kicker}</p>${sunPathHtml()}</div>
-      <h1 class="answer-title" id="answer-title">${titleHtml}</h1>
-      ${e && m.state !== "countdown" ? `<p class="answer-mood">${esc(guestEventLine(e))}</p>` : ""}
-      ${m.lead || ""}
-      ${m.state === "post" ? m.facts : g3MetaHtml(m)}
-      ${tappable ? g3ProgressHtml(e, cur) : ""}
-      ${m.tracksHtml || ""}
-      ${g3NextHtml(m)}
-      ${g3PrimaryHtml(m)}
-    </section>`;
+function isSeatingRoute(){ return /\/seating\/?$/.test(location.pathname); }
+function renderSeatingPage(){
+  document.title = "Find Your Table · Anika & Jay Demo";
+  document.getElementById("app").innerHTML = `<div class="g4 is-standalone-seating" data-accent="reception" data-sky="dusk">
+    <div class="g4-wash" aria-hidden="true"></div>
+    <main class="g4-seat-shell" id="g4-main">
+      <p class="g4-brand is-static" aria-hidden="true">${sealHtml()}<span class="g4-brand-name">${coupleTitleHtml()}</span></p>
+      <h1 class="g4-page-title">Find your table</h1>
+      <p class="g4-page-sub">Type your name and we’ll show you where you’re sitting.</p>
+      ${seatFinderHtml({label:"Guest name"})}
+      <a class="g4-textlink" href="/">${UI.back} The wedding website</a>
+    </main></div>`;
+  wireSeatFinders(document);
+  document.querySelector(".g4-input")?.focus({preventScroll:true});
 }
 
-/* Today, folded: the moment before, the one now and the one after. The full
-   program (day chips, every event) opens below on request, and stays open
-   for the rest of the visit. On wide screens it is always open. */
-function g3NearItems(){
-  const tk = todayKey();
-  const items = guestTimeline().filter(it=>dayKeyOf(it) === tk);
-  if(!items.length) return [];
-  const t = now().getTime();
-  let i = items.findIndex(it=>isGuestMomentCurrent(it));
-  if(i < 0){
-    const n = items.findIndex(it=>new Date(it.time).getTime() > t);
-    i = n < 0 ? items.length - 1 : n;
-  }
-  const start = Math.max(0, Math.min(i - 1, items.length - 3));
-  return items.slice(start, start + 3);
-}
-function g3NearHtml(){
-  const items = g3NearItems();
-  if(!items.length) return "";
-  const t = now().getTime();
-  return `<ol class="g3-near">${items.map(it=>{
-      const curr = isGuestMomentCurrent(it), past = !curr && t >= spanEndOf(it);
-      const label = curr ? "Now" : past ? "Earlier" : "Next";
-      return `<li><button type="button" class="g3-near-row ${curr?'is-current':past?'is-past':''}" data-g3-moment="${esc(it.id)}" data-return-key="near-${esc(it.id)}">
-        <span class="g3-near-time">${esc(fmtTime(it.time))}</span>
-        <span class="g3-near-copy"><span class="g3-near-title">${esc(displayTitle(it))}</span><span class="g3-near-meta">${esc(ev(it.eventId)?.title || "")}</span></span>
-        <span class="g3-near-state">${label}</span></button></li>`; }).join("")}</ol>`;
-}
-function g3ProgramHtml(){
-  const near = state.homeDay ? "" : g3NearHtml();
-  const open = state.programOpen || !!state.homeDay || !near;
-  return `<div class="g3-program ${open ? "is-open" : ""} ${near ? "has-near" : ""}">
-      ${near ? `<div class="g3-program-glance">
-        <div class="programme-head"><h2 class="section-title" id="g3-today-title">Today’s program</h2></div>
-        <div id="g3-near">${near}</div>
-        <button type="button" class="g3-program-toggle" data-g3-program aria-expanded="${open}" aria-controls="g3-program-full">${open ? "Hide the full program" : "See the full program"} ${G3_ICONS.down}</button>
-      </div>` : ""}
-      <div class="g3-program-full" id="g3-program-full">${programmeHtml()}</div>
-    </div>`;
-}
-
-/* ---------------------------- V3 sheets ---------------------------- */
-/* One <dialog>: a bottom sheet on phones, a side panel on wide screens.
-   Closing returns focus to whatever opened it. */
-let g3Opener = null;
-function g3SheetShellHtml(){
-  return `<dialog class="g3-sheet" id="g3-sheet" aria-labelledby="g3-sheet-title"><div class="g3-sheet-inner">
-      <div class="g3-sheet-grip" aria-hidden="true"></div>
-      <div class="g3-sheet-head"><div><p class="g3-sheet-kicker" id="g3-sheet-kicker"></p><h2 class="g3-sheet-title" id="g3-sheet-title"></h2></div>
-      <button type="button" class="g3-sheet-close" data-g3-close aria-label="Close">${G3_ICONS.close}</button></div>
-      <div class="g3-sheet-body" id="g3-sheet-body"></div>
-    </div></dialog>`;
-}
-function g3OpenSheet(kicker, title, body, opener, accent){
-  const dlg = document.getElementById("g3-sheet");
-  if(!dlg) return;
-  g3Opener = opener || document.activeElement;
-  dlg.setAttribute("data-accent", accent || "default");
-  document.getElementById("g3-sheet-kicker").textContent = kicker || "";
-  document.getElementById("g3-sheet-kicker").hidden = !kicker;
-  document.getElementById("g3-sheet-title").textContent = title;
-  document.getElementById("g3-sheet-body").innerHTML = body;
-  if(!dlg.open){ dlg.showModal(); document.documentElement.classList.add("g3-locked"); }
-  dlg.querySelector(".g3-sheet-body").scrollTop = 0;
-  dlg.querySelector("[data-g3-close]").focus({preventScroll:true});
-}
-function g3CloseSheet(){
-  const dlg = document.getElementById("g3-sheet");
-  if(dlg && dlg.open) dlg.close();
-}
-function wireG3Sheet(){
-  const dlg = document.getElementById("g3-sheet");
-  if(!dlg) return;
-  dlg.addEventListener("close", ()=>{
-    document.documentElement.classList.remove("g3-locked");
-    const o = g3Opener; g3Opener = null;
-    if(o && document.contains(o)) o.focus({preventScroll:true});
-    else { const key = o && o.getAttribute && o.getAttribute("data-return-key"); if(key) focusReturnKey(key); }
-  });
-  dlg.addEventListener("click", (e)=>{ if(e.target === dlg) g3CloseSheet(); });
-}
-function sheetRow(label, html){ return `<div class="g3-row"><dt>${esc(label)}</dt><dd>${html}</dd></div>`; }
-function g3VenueSheet(venueId, opener){
-  const v = venueOf(venueId);
-  if(!v) return;
-  const t = now().getTime();
-  const here = guestEvents().filter(e=>e.venueId === v.id);
-  const shuttles = allTransportation().filter(s=>isGuestFacingTransportation(s) && (s.destinationVenueId === v.id || s.pickupVenueId === v.id) && new Date(s.departureTime).getTime() > t - 60*60000);
-  const directions = venueHasUsableAddress(v)
-    ? `<a class="g3-primary is-block" href="https://maps.google.com/?q=${encodeURIComponent(v.address)}" target="_blank" rel="noopener">Open in Maps ${UI_ICONS.arrow}<span class="visually-hidden"> (opens in a new tab)</span></a>`
-    : `<p class="g3-note">Map links are off in this demo because the addresses are fictional. On a real wedding site this opens your maps app.</p>`;
-  const body = `<dl class="g3-rows">
-      ${v.address ? sheetRow("Address", `<span class="g3-strong">${esc(v.address)}</span>`) : ""}
-      ${v.parking ? sheetRow("Parking", esc(v.parking)) : ""}
-      ${shuttles.map(s=>sheetRow("Shuttle", `<span class="g3-strong">${fmtTime(s.departureTime)} from ${esc(venueOf(s.pickupVenueId)?.name || "the lobby")}</span>${s.guestInstructions ? `<span>${esc(s.guestInstructions)}</span>` : ""}`)).join("")}
-      ${v.arrivalNote ? sheetRow("When you arrive", esc(v.arrivalNote)) : ""}
-      ${here.length ? sheetRow("Here", here.map(e=>`<span>${esc(e.title)} · ${esc(fmtDate(e.startTime,{weekday:'short'}))} ${fmtTime(e.startTime)}</span>`).join("")) : ""}
-    </dl>${directions}`;
-  g3OpenSheet("Getting there", v.name, body, opener, eventAccentKey(here[0]));
-}
-function g3MomentSheet(itemId, opener){
-  const it = tlItem(itemId);
-  if(!it) return;
-  const e = ev(it.eventId);
-  const v = e ? venueOf(e.venueId) : null;
-  const curr = isGuestMomentCurrent(it), past = !curr && now().getTime() >= spanEndOf(it);
-  const subs = Array.isArray(it.guestSubMoments) && it.guestSubMoments.length ? `<h3 class="g3-sub">The order of events</h3><ol class="g3-list">${it.guestSubMoments.map(s=>`<li>${esc(s)}</li>`).join("")}</ol>` : "";
-  const body = `<p class="g3-sheet-when">${curr ? '<span class="tag tag-now">Now</span> ' : past ? '<span class="tag tag-past">Earlier</span> ' : ""}${esc(fmtDate(it.time,{weekday:'long'}))} · ${momentRangeLabel(it)}${!curr && !past && countdownLabel(it.time) && isSameDay(new Date(it.time), now()) ? ` · ${countdownLabel(it.time)}` : ""}</p>
-      ${it.guestNote ? `<p class="g3-sheet-lede">${esc(it.guestNote)}</p>` : ""}
-      ${subs}
-      ${v ? `<div class="g3-sheet-venue">${venueButtonHtml(v, "sheet-venue")}</div>` : ""}
-      ${e ? `<a class="g3-secondary" href="${routeHash({view:'timeline', eventId:e.id})}" data-route-event="${esc(e.id)}" data-g3-close-first>The full ${esc(e.title)} schedule ${UI_ICONS.arrow}</a>` : ""}`;
-  g3OpenSheet(e ? e.title : "", displayTitle(it), body, opener, eventAccentKey(e));
-}
-function g3EventSheet(eventId, opener){
-  const e = ev(eventId);
-  if(!e) return;
-  const v = venueOf(e.venueId);
-  const items = guestTimelineForEvent(e.id);
-  const body = `<p class="g3-sheet-when">${esc(fmtDate(e.startTime,{weekday:'long',month:'long',day:'numeric'}))} · ${eventRangeLabel(e)}</p>
-      <p class="g3-sheet-lede">${esc(guestEventLine(e))}</p>
-      ${items.length ? `<h3 class="g3-sub">What happens</h3><ol class="g3-list is-timed">${items.slice(0,6).map(it=>`<li><span>${fmtTime(it.time)}</span>${esc(displayTitle(it))}</li>`).join("")}</ol>` : ""}
-      ${v ? `<div class="g3-sheet-venue">${venueButtonHtml(v, "sheet-venue")}</div>` : ""}
-      <a class="g3-secondary" href="${routeHash({view:'timeline', eventId:e.id})}" data-route-event="${esc(e.id)}" data-g3-close-first>The full ${esc(e.title)} schedule ${UI_ICONS.arrow}</a>`;
-  g3OpenSheet(relativeDayPhrase(e.startTime), e.title, body, opener, eventAccentKey(e));
-}
-function g3DemoSheet(opener){
-  const cur = state.simDate ? localDateTimeValue(now()) : "";
-  const groups = [...new Set(GUEST_DEMO_PRESETS.map(p=>p.group))];
-  const body = `<p class="g3-sheet-lede">Jump to a moment of the weekend. The Ops demo has the same list, so you can compare both views.</p>
-      ${groups.map(g=>`<div class="g3-demo-group"><h3 class="g3-sub">${esc(g)}</h3><div class="g3-demo-moments">${GUEST_DEMO_PRESETS.filter(p=>p.group===g).map(p=>`<button type="button" class="g3-demo-moment ${p.value===cur?'is-on':''}" data-demo-at="${p.value}" ${p.value===cur?'aria-current="true"':''}><span class="g3-demo-time">${esc(fmtTime(new Date(p.value)))}</span>${esc(p.label)}</button>`).join("")}</div></div>`).join("")}
-      <h3 class="g3-sub"><label for="guest-demo-custom">Or pick a date and time</label></h3>
-      <div class="g3-demo-custom"><input id="guest-demo-custom" type="datetime-local" value="${localDateTimeValue(now())}"><button class="btn" id="guest-demo-apply" type="button">Go</button></div>
-      <div class="g3-demo-foot"><button class="btn" id="guest-demo-live" type="button" ${state.simDate ? "" : "disabled"}>Use the real time</button>${opsMomentLink()}</div>`;
-  g3OpenSheet("Demo clock", state.simDate ? `${fmtDate(now(),{weekday:'long',month:'short',day:'numeric'})}, ${fmtTime(now())}` : "Real time", body, opener);
-  wireGuestDemoClock();
-}
-function g3ClockChipHtml(){
-  if(!isPreviewMode()) return "";
-  return `<button type="button" class="g3-clock" data-g3-clock data-return-key="g3-clock" aria-haspopup="dialog">${G3_ICONS.clock}<span class="g3-clock-text"><span class="g3-clock-label">Demo</span> ${state.simDate ? `${esc(fmtDate(now(),{weekday:'short'}))} ${esc(fmtTime(now()))}` : "Real time"}</span><span class="visually-hidden">: change the demo clock</span></button>`;
-}
-function wireG3Interactions(){
-  document.addEventListener("click", (e)=>{
-    if(e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
-    const t = e.target.closest("[data-g3-venue],[data-g3-moment],[data-g3-event],[data-g3-clock],[data-g3-close],[data-g3-program],[data-g3-find-table],[data-g3-close-first]");
-    if(!t) return;
-    const inSheet = !!t.closest("#g3-sheet");
-    const opener = inSheet ? g3Opener : t;
-    if(t.hasAttribute("data-g3-close")){ g3CloseSheet(); return; }
-    if(t.hasAttribute("data-g3-close-first")){ g3Opener = null; g3CloseSheet(); return; } // the route link itself is handled by wireGlobalNavigation
-    if(t.hasAttribute("data-g3-venue")){ e.preventDefault(); g3VenueSheet(t.getAttribute("data-g3-venue"), opener); return; }
-    if(t.hasAttribute("data-g3-moment")){ e.preventDefault(); g3MomentSheet(t.getAttribute("data-g3-moment"), opener); return; }
-    if(t.hasAttribute("data-g3-event")){ e.preventDefault(); g3EventSheet(t.getAttribute("data-g3-event"), opener); return; }
-    if(t.hasAttribute("data-g3-clock")){ e.preventDefault(); g3DemoSheet(t); return; }
-    if(t.hasAttribute("data-g3-program")){
-      e.preventDefault();
-      state.programOpen = !state.programOpen;
-      const wrap = t.closest(".g3-program");
-      wrap.classList.toggle("is-open", state.programOpen);
-      t.setAttribute("aria-expanded", String(state.programOpen));
-      t.firstChild.textContent = state.programOpen ? "Hide the full program " : "See the full program ";
-      if(state.programOpen){ requestAnimationFrame(()=>placeDayInk(false)); }
-      return;
-    }
-    if(t.hasAttribute("data-g3-find-table")){
-      e.preventDefault();
-      navigate({view:"seating"}, {returnKey:"g3-primary"});
-      document.querySelector("#guest-view-seating .seat-input")?.focus({preventScroll:true});
-      return;
-    }
-  }, true); // capture: runs before wireGlobalNavigation's handler
-}
-
-/* ---------------------------- Program (Home, below the answer) ---------------------------- */
-function momentRowHtml(item, opts){
-  const o = opts || {};
-  const current = isGuestMomentCurrent(item);
-  const past = !current && now().getTime() >= spanEndOf(item);
-  const title = o.stripSide ? vidhiStripSidePrefix(displayTitle(item)) : displayTitle(item);
-  const subs = Array.isArray(item.guestSubMoments) && item.guestSubMoments.length
-    ? `<details class="moment-more"><summary>See the order of events</summary><ol>${item.guestSubMoments.map(s=>`<li>${esc(s)}</li>`).join("")}</ol></details>` : "";
-  return `<li class="moment ${current?'is-current':''} ${past?'is-past':''}" data-clock-moment="${esc(item.id)}">
-      <span class="moment-time">${esc(displayTimeLabel(item))}</span>
-      <span class="moment-mark" aria-hidden="true"></span>
-      <span class="moment-body"><span class="moment-title">${esc(title)}</span>${current ? '<span class="moment-state">Now</span>' : (past ? '<span class="visually-hidden"> (earlier)</span>' : "")}${subs}</span>
-    </li>`;
-}
-function programmeEventHtml(e){
-  const venue = venueOf(e.venueId);
-  const st = eventStatus(e);
-  const items = guestTimelineForEvent(e.id);
-  return `<article class="prog-event is-${st}" data-accent="${eventAccentKey(e)}">
-      <a class="prog-event-head" href="${routeHash({view:'timeline', eventId:e.id})}" data-route-event="${e.id}" data-return-key="prog-${e.id}">
-        <span class="prog-event-time">${fmtTime(e.startTime)}</span>
-        <span class="prog-event-copy"><span class="prog-event-title">${esc(e.title)} ${st === "live" ? '<span class="tag tag-now">Live</span>' : st === "past" ? '<span class="tag tag-past">Ended</span>' : ""}</span><span class="prog-event-meta">${venue ? esc(venue.name) : "Venue TBD"} · until ${fmtTime(e.endTime)}</span></span>
-        <span class="prog-event-art" aria-hidden="true">${motifSvg(artKey(e),"is-mini")}</span>
-      </a>
-      ${items.length ? `<ol class="moments">${items.map(it=>momentRowHtml(it, {stripSide: e.id === VIDHI_EVENT_ID})).join("")}</ol>` : `<p class="prog-empty">Schedule details coming soon.</p>`}
-    </article>`;
-}
-function dayStripHtml(selected){
-  const days = guestDayGroups();
-  const home = defaultProgrammeDay();
-  const tk = todayKey();
-  return `<div class="day-strip" role="tablist" aria-label="Choose a day"><span class="day-ink" aria-hidden="true"></span>
-      <button type="button" role="tab" class="day-chip is-all" data-day="${HOME_DAY_ALL}" aria-selected="${selected===HOME_DAY_ALL}" ${selected===HOME_DAY_ALL?'tabindex="0"':'tabindex="-1"'}><span class="day-chip-dow">All</span><span class="day-chip-num">${days.length}</span><span class="day-chip-sub">days</span></button>
-      ${days.map(d=>`<button type="button" role="tab" class="day-chip ${d.id===tk?'is-today':''}" data-day="${d.id}" aria-selected="${selected===d.id}" ${selected===d.id?'tabindex="0"':'tabindex="-1"'} ><span class="visually-hidden">${esc(dayLabelLong(d.id))}${d.id===tk?' (today)':''}: </span><span class="day-chip-dow">${esc(dayLabelShort(d.id))}</span><span class="day-chip-num">${esc(dayNum(d.id))}</span><span class="day-chip-dots" aria-hidden="true">${d.events.map(e=>`<span data-accent="${eventAccentKey(e)}"></span>`).join("")}</span><span class="day-chip-sub">${d.id===tk ? "Today" : d.events.length+" event"+(d.events.length===1?"":"s")}</span></button>`).join("")}
-    </div>
-    ${selected !== home ? `<button type="button" class="back-to-today" data-day="${home}">${UI_ICONS.back} Back to ${home === HOME_DAY_ALL ? "the whole weekend" : (home === tk ? "today" : esc(dayLabelShort(home)))}</button>` : ""}`;
-}
-/* The ink pill glides between day chips instead of jumping. */
-function placeDayInk(animate){
-  const strip = document.querySelector(".day-strip");
-  const ink = strip?.querySelector(".day-ink");
-  const sel = strip?.querySelector('.day-chip[aria-selected="true"]');
-  if(!ink || !sel) return;
-  ink.classList.toggle("is-animated", !!animate && !reducedMotion());
-  ink.style.setProperty("--ink-x", `${sel.offsetLeft}px`);
-  ink.style.setProperty("--ink-w", `${sel.offsetWidth}px`);
-  ink.style.setProperty("--ink-h", `${sel.offsetHeight}px`);
-  ink.classList.add("is-placed");
-}
-let lastInkX = null;
-function programmeHtml(){
-  const selected = state.homeDay || defaultProgrammeDay();
-  const days = guestDayGroups();
-  const shown = selected === HOME_DAY_ALL ? days : days.filter(d=>d.id === selected);
-  const tk = todayKey();
-  return `<section class="programme" id="programme" aria-labelledby="programme-title">
-      <div class="programme-head">
-        <h2 class="section-title" id="programme-title">${selected === HOME_DAY_ALL ? "The weekend" : (selected === tk ? "Today’s program" : esc(dayLabelLong(selected)))}</h2>
-        <a class="section-link" href="#/schedule" data-route-schedule>Full schedule ${UI_ICONS.arrow}</a>
-      </div>
-      ${dayStripHtml(selected)}
-      <div class="programme-days ${navDirection>0?'enter-right':navDirection<0?'enter-left':''}" id="programme-days">
-        ${shown.map(d=>`<div class="prog-day">
-            ${selected === HOME_DAY_ALL ? `<h3 class="prog-day-label">${esc(dayLabelLong(d.id))}${d.id===tk?' <span class="tag">Today</span>':''}</h3>` : ""}
-            ${selected === HOME_DAY_ALL
-              ? `<ul class="prog-compact">${d.events.map(e=>`<li><a href="${routeHash({view:'timeline', eventId:e.id})}" data-route-event="${e.id}" data-return-key="prog-${e.id}" data-accent="${eventAccentKey(e)}" class="prog-compact-row is-${eventStatus(e)}"><span class="prog-event-time">${fmtTime(e.startTime)}</span><span class="prog-event-copy"><span class="prog-event-title">${esc(e.title)} ${eventStatus(e)==="live"?'<span class="tag tag-now">Live</span>':''}</span><span class="prog-event-meta">${esc(venueOf(e.venueId)?.name || "Venue TBD")}</span></span><span class="prog-event-art" aria-hidden="true">${motifSvg(artKey(e),"is-mini")}</span></a></li>`).join("")}</ul>`
-              : d.events.map(programmeEventHtml).join("")}
-          </div>`).join("")}
-      </div>
-    </section>`;
-}
-
-function hashtagHtml(){
-  const hashtag = data.wedding.hashtag;
-  if(!hashtag) return "";
-  return `<section class="hashtag" aria-labelledby="hashtag-title">
-      <div class="hashtag-copy">
-        <h2 class="section-title" id="hashtag-title">Share your photos</h2>
-        <p class="hashtag-tag" data-hashtag-text>${esc(hashtag)}</p>
-        <dl class="hashtag-key" aria-label="Behind our hashtag"><div><dt>A</dt><dd>Anika</dd></div><div><dt>J</dt><dd>Jay</dd></div><div><dt>Ever</dt><dd>One shared journey</dd></div><div><dt>27</dt><dd>2027 demo</dd></div></dl>
-      </div>
-      <button type="button" class="copy-btn" data-copy-hashtag aria-label="Copy ${esc(hashtag)}"><span class="copy-btn-idle">${UI_ICONS.copy} Copy</span><span class="copy-btn-done">${UI_ICONS.check} Copied</span></button>
-    </section>`;
-}
-
-/* ---------------------------- Ceremony guide (the brochure) ---------------------------- */
-/* V1 linked to a PDF that was never part of the build. The guide is now a
-   page of the app: readable on a phone in the sun, printable at home, and
-   during the ceremony it follows along, marking the ritual happening now.
-   Times line up with the Ops run of show for the same morning. */
+/* ---------------------------- Ceremony guide ---------------------------- */
+/* A page of the app: readable in the sun, printable at home, and during the
+   ceremony it follows along. Times match the Ops run of show. */
 const GUIDE_DAY = "2027-06-12";
 const GUIDE_RITUALS = [
   {at:"09:00", name:"Baraat", gloss:"The groom’s procession", text:"Jay arrives with his family to music and the dhol. Everyone is welcome to dance him in; the procession sets its own pace.", look:"Keep to the sides of the drive so the procession can pass."},
-  {at:"09:45", name:"Milni & Ponkhvu", gloss:"Welcome at the door", text:"The two families meet and embrace. Anika’s mother greets Jay with a small blessing and, by tradition, playfully tries to catch his nose.", look:"Watch the doorway. It is quick and usually draws a laugh."},
+  {at:"09:45", name:"Milni & Ponkhvu", gloss:"Welcome at the door", text:"The two families meet and embrace. Anika’s mother greets Jay with a small blessing and, by tradition, playfully tries to catch his nose.", look:"Watch the doorway. It’s quick and usually gets a laugh."},
   {at:"10:15", name:"Ganesh Pooja", gloss:"A beginning without obstacles", text:"A short prayer to Ganesh opens the ceremony under the mandap.", look:"Find a seat. The ceremony itself begins here."},
-  {at:"10:55", name:"Kanya Aagman", gloss:"The bride’s entrance", text:"Anika is brought to the mandap by her maternal uncles. Guests stand as she enters.", look:"Rise when the music changes."},
-  {at:"11:00", name:"Jaimala", gloss:"Exchange of garlands", text:"Anika and Jay garland each other, accepting one another before everyone present.", look:"Cousins sometimes lift the couple so the other can’t reach."},
+  {at:"10:55", name:"Kanya Aagman", gloss:"The bride’s entrance", text:"Anika is brought to the mandap by her maternal uncles. Guests stand as she enters.", look:"Stand when the music changes."},
+  {at:"11:00", name:"Jaimala", gloss:"Exchange of garlands", text:"Anika and Jay garland each other, accepting one another in front of everyone here.", look:"Cousins sometimes lift the couple so the other can’t reach."},
   {at:"11:10", name:"Kanyadaan", gloss:"A blessing from her parents", text:"Anika’s parents place her hand in Jay’s and give their blessing to the marriage.", look:"One of the quietest moments of the morning."},
   {at:"11:20", name:"Hasta Melap", gloss:"Hands joined, knot tied", text:"Their hands are joined and their scarves are knotted together, a symbol of the bond.", look:"Look for the knot; it stays tied through the pheras."},
   {at:"11:30", name:"Mangal Phera", gloss:"Four circles of the fire", text:"Four rounds of the sacred fire, one for each aim of a shared life: duty, prosperity, love and liberation.", look:"Count the rounds. Phones down if you can; our photographers have it."},
   {at:"11:40", name:"Saptapadi", gloss:"Seven steps, seven promises", text:"Seven steps taken together, each with a promise about the life they are beginning.", look:"Each step is marked with a small mound of rice."},
   {at:"11:48", name:"Sindoor & Mangalsutra", gloss:"Marks of marriage", text:"Jay places sindoor in Anika’s hair parting and ties the mangalsutra around her neck.", look:"This is the moment they are married."},
   {at:"11:52", name:"Aashirwad", gloss:"Blessings", text:"Elders bless the couple and guests shower them with rice and petals.", look:"Petals are handed out along the aisle just before."},
-  {at:"12:00", name:"Lunch & group photos", gloss:"Photographs by group number", text:"Lunch is served. Photos are taken by group; your group number is on the wedding page.", look:"Listen for your group number."},
+  {at:"12:00", name:"Lunch & group photos", gloss:"Photos by group number", text:"Lunch is served. Photos are taken by group; you can find your group number on this site.", look:"Listen for your group number."},
   {at:"13:30", name:"Vidai", gloss:"Farewell to the bride", text:"A joyful, tearful send-off as Anika leaves with her new family.", look:"Gather near the entrance at 1:30 PM."}
 ];
 const GUIDE_SPOTS = [
@@ -1620,50 +1459,46 @@ function guideSpotted(){
 }
 function guideRitualsHtml(){
   const cur = guideCurrentIndex();
-  return GUIDE_RITUALS.map((r,i)=>`<li class="rite ${i===cur?'is-current':''} ${cur>=0 && i<cur?'is-past':''}" data-guide-rite="${i}" id="rite-${i}">
-      <span class="rite-time">${fmtTime(guideTime(r))}</span>
-      <span class="rite-mark" aria-hidden="true"></span>
-      <div class="rite-body"><h3 class="rite-name">${esc(r.name)} ${i===cur?'<span class="tag tag-now">Now</span>':''}</h3><p class="rite-gloss">${esc(r.gloss)}</p><p class="rite-text">${esc(r.text)}</p><p class="rite-look"><span>Look for</span> ${esc(r.look)}</p></div>
+  return GUIDE_RITUALS.map((r,i)=>`<li class="g4-rite ${i===cur?'is-now':''} ${cur>=0 && i<cur?'is-past':''}" id="rite-${i}">
+      <span class="g4-rite-time">${fmtTime(guideTime(r))}</span>
+      <div class="g4-rite-body"><h3 class="g4-rite-name">${esc(r.name)}${i===cur?'<span class="g4-now">Now</span>':''}</h3><p class="g4-rite-gloss">${esc(r.gloss)}</p>
+        <details class="g4-rite-more" ${i===cur ? "open" : ""}><summary>About this ritual</summary><p>${esc(r.text)}</p><p class="g4-rite-look"><b>Look for:</b> ${esc(r.look)}</p></details></div>
     </li>`).join("");
 }
-function renderGuideView(el){
+function renderGuide(el){
   const spotted = guideSpotted();
   const cur = guideCurrentIndex();
   const wedding = ev("event_wedding");
   const venue = wedding ? venueOf(wedding.venueId) : null;
   el.innerHTML = `
-    ${guestPreviewLabelHtml()}
-    <article class="guide" data-accent="wedding">
-      <header class="guide-cover">
-        <div class="guide-cover-art" aria-hidden="true">${motifSvg("wedding")}</div>
-        <p class="page-kicker">The ceremony guide</p>
-        <h1 class="page-title">${coupleTitleHtml()}</h1>
-        <p class="guide-dek">Saturday, June 12 · ${esc(venue ? venue.name : "")}<br>How to follow a Gujarati Hindu wedding, ritual by ritual.</p>
-        <div class="guide-actions">
-          ${cur >= 0 ? `<a class="btn is-accent" href="#rite-${cur}" data-guide-jump="${cur}"><span class="live-dot" aria-hidden="true"></span>Jump to now: ${esc(GUIDE_RITUALS[cur].name)}</a>` : ""}
-          <button type="button" class="btn" data-guide-print>${UI_ICONS.print} Print or save as PDF</button>
-        </div>
-      </header>
-      <section class="guide-section" aria-labelledby="guide-before"><h2 class="section-title" id="guide-before">Before you arrive</h2>
-        <ul class="guide-tips">
-          <li><strong>Arrive by 8:45 AM.</strong> Breakfast is served from 8:30 and the Baraat starts at 9:00.</li>
-          <li><strong>Shoes come off</strong> at the mandap steps. There are racks on both sides.</li>
-          <li><strong>Wear color.</strong> Red and white are worn by the couple and their parents; any other color is welcome.</li>
-          <li><strong>The ceremony runs about two hours.</strong> Water and fans are by the seating; come and go between rituals.</li>
-        </ul>
-      </section>
-      <section class="guide-section" aria-labelledby="guide-order"><h2 class="section-title" id="guide-order">The order of the morning</h2>
-        <ol class="rites" id="guide-rites">${guideRitualsHtml()}</ol>
-      </section>
-      <section class="guide-section guide-story" aria-labelledby="guide-us"><h2 class="section-title" id="guide-us">Getting to know us</h2>
-        <p>We met in a queue for the last two tickets to a sold-out concert and agreed to split them. Seven years, three cities and one very patient dog later, here we are. <em>(A fictional story for a fictional couple.)</em></p>
-      </section>
-      <section class="guide-section guide-spot" aria-labelledby="guide-fun"><h2 class="section-title" id="guide-fun">A little fun · spot them all</h2>
-        <ul class="spot-list">${GUIDE_SPOTS.map(s=>`<li><label class="spot"><input type="checkbox" data-spot="${s.id}" ${spotted.has(s.id)?"checked":""}><span class="spot-box" aria-hidden="true">${UI_ICONS.check}</span><span>${esc(s.text)}</span></label></li>`).join("")}</ul>
-        <p class="spot-done" data-spot-done ${spotted.size === GUIDE_SPOTS.length ? "" : "hidden"}>You didn’t miss a thing.</p>
-      </section>
-      <footer class="guide-foot"><a class="back-link" href="#/schedule/event_wedding" data-route-event="event_wedding">${UI_ICONS.back} Wedding ceremony schedule</a></footer>
-    </article>`;
+    <a class="g4-back" href="#/more" data-back='{"view":"more"}' data-key="guide-back">${UI.back}<span>Back</span></a>
+    <header class="g4-page-head">
+      <h1 class="g4-page-title" tabindex="-1">The ceremony</h1>
+      <p class="g4-page-sub">Saturday, June 12${venue ? ` · ${esc(venue.name)}` : ""}. How to follow a Gujarati Hindu wedding, ritual by ritual.</p>
+      <div class="g4-guide-actions">
+        ${cur >= 0 ? `<a class="g4-primary is-small" href="#rite-${cur}" data-guide-jump="${cur}"><span class="lbl"><span>Now: ${esc(GUIDE_RITUALS[cur].name)}</span>${UI.arrow}</span></a>` : ""}
+        <button type="button" class="g4-secondary is-small" data-guide-print><span class="lbl">${UI.print}<span>Print or save as PDF</span></span></button>
+      </div>
+    </header>
+    <section class="g4-section" aria-labelledby="g-before"><h2 class="g4-h2" id="g-before">Before you arrive</h2>
+      <ul class="g4-tips">
+        <li><b>Arrive by 8:45 AM.</b> Breakfast starts at 8:30 and the Baraat at 9:00.</li>
+        <li><b>Shoes come off</b> at the mandap steps. There are racks on both sides.</li>
+        <li><b>Wear color.</b> Red and white are for the couple and their parents; any other color is welcome.</li>
+        <li><b>The ceremony runs about two hours.</b> Water and fans are by the seating. Feel free to step out between rituals.</li>
+      </ul>
+    </section>
+    <section class="g4-section" aria-labelledby="g-order"><h2 class="g4-h2" id="g-order">The order of the morning</h2>
+      <ol class="g4-rites" id="g4-rites">${guideRitualsHtml()}</ol>
+    </section>
+    <section class="g4-section" aria-labelledby="g-us"><h2 class="g4-h2" id="g-us">About us</h2>
+      <p class="g4-prose">We met in line for the last two tickets to a sold-out concert and agreed to split them. Seven years, three cities and one very patient dog later, here we are. <em>(A fictional story for a fictional couple.)</em></p>
+    </section>
+    <section class="g4-section" aria-labelledby="g-fun"><h2 class="g4-h2" id="g-fun">Something to look for</h2>
+      <p class="g4-prose is-quiet">Six small moments. Check them off as you spot them.</p>
+      <ul class="g4-spots">${GUIDE_SPOTS.map(s=>`<li><label class="g4-spot"><input type="checkbox" data-spot="${s.id}" ${spotted.has(s.id)?"checked":""}><span class="g4-spot-box" aria-hidden="true">${UI.check}</span><span>${esc(s.text)}</span></label></li>`).join("")}</ul>
+      <p class="g4-spot-done" data-spot-done ${spotted.size === GUIDE_SPOTS.length ? "" : "hidden"}>You didn’t miss a thing.</p>
+    </section>`;
   el.querySelector("[data-guide-print]")?.addEventListener("click", ()=>window.print());
   el.querySelector("[data-guide-jump]")?.addEventListener("click", e=>{
     e.preventDefault();
@@ -1681,447 +1516,379 @@ function renderGuideView(el){
   }));
 }
 
-/* ---------------------------- Shell ---------------------------- */
-function guestPreviewLabelHtml(){
-  /* V3: the demo clock lives in the header chip (g3ClockChipHtml), so the
-     page body no longer carries a preview flag. */
-  return "";
+/* ---------------------------- More ---------------------------- */
+let installDismissed = false;
+function isGuestStandalone(){ return navigator.standalone === true || (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches); }
+function installPlatform(){
+  const apple = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  const android = /Android/i.test(navigator.userAgent);
+  if((!apple && !android) || isGuestStandalone() || installDismissed) return null;
+  try{ if(localStorage.getItem('wedding_guest_install_dismissed') === '1') return null; }catch(e){}
+  return android ? "android" : "apple";
 }
+function renderMore(el){
+  const hashtag = data.wedding.hashtag;
+  const install = installPlatform();
+  el.innerHTML = `
+    <header class="g4-page-head"><h1 class="g4-page-title" tabindex="-1">More</h1></header>
+    <nav class="g4-list" aria-label="More">
+      <a class="g4-list-row" href="#/places" data-route='{"view":"places"}' data-key="more-places"><span><b>Venues &amp; travel</b><small>Addresses, parking and shuttles</small></span>${UI.chev}</a>
+      <a class="g4-list-row" href="#/guide" data-route='{"view":"guide"}' data-key="more-guide"><span><b>Ceremony guide</b><small>Follow each ritual on Saturday morning</small></span>${UI.chev}</a>
+      <a class="g4-list-row" href="#/groups" data-route='{"view":"groups"}' data-key="more-groups"><span><b>Photo groups</b><small>Find your group for photos after lunch</small></span>${UI.chev}</a>
+    </nav>
+    ${hashtag ? `<section class="g4-share" aria-labelledby="g4-share-title">
+      <h2 class="g4-h2" id="g4-share-title">Share your photos</h2>
+      <p class="g4-prose is-quiet">Tag what you post so everyone can find it.</p>
+      <div class="g4-share-row"><span class="g4-hashtag" data-hashtag-text>${esc(hashtag)}</span>${actionHtml({label:"Copy", copy:true}, "g4-secondary is-small", "more-copy")}</div>
+    </section>` : ""}
+    <nav class="g4-list is-quiet" aria-label="This site">
+      ${install ? `<button type="button" class="g4-list-row" data-install="${install}" data-key="more-install" aria-haspopup="dialog"><span><b>Add to your Home Screen</b><small>Open it like an app, no download</small></span>${UI.chev}</button>` : ""}
+      ${isGuestStandalone() ? `<button type="button" class="g4-list-row" data-refresh data-key="more-refresh"><span><b>Refresh the schedule</b><small>Get the latest times</small></span>${UI.chev}</button>` : ""}
+      ${isPreviewMode() ? `<button type="button" class="g4-list-row" data-demo-open data-key="more-demo" aria-haspopup="dialog"><span><b>About this demo</b><small>Fictional wedding · change the demo clock</small></span>${UI.chev}</button>` : ""}
+    </nav>
+    <p class="g4-colophon">${sealHtml()}<span>${esc(data.wedding.coupleNames)} · ${fmtDate(weddingWeekBounds().start+"T00:00:00",{month:'long', year:'numeric'})} · ${esc(data.wedding.city || "")}</span></p>`;
+}
+function renderPlaces(el){
+  const t = now().getTime();
+  el.innerHTML = `
+    <a class="g4-back" href="#/more" data-back='{"view":"more"}' data-key="places-back">${UI.back}<span>More</span></a>
+    <header class="g4-page-head"><h1 class="g4-page-title" tabindex="-1">Venues &amp; travel</h1>
+      <p class="g4-page-sub">Four places, all a short drive apart in ${esc(data.wedding.city || "town")}.</p></header>
+    ${data.venues.map(v=>{
+      const here = guestEvents().filter(e=>e.venueId === v.id);
+      const shuttles = allTransportation().filter(s=>isGuestFacingTransportation(s) && (s.destinationVenueId === v.id || s.pickupVenueId === v.id));
+      return `<section class="g4-venue" aria-labelledby="v-${v.id}" data-accent="${eventAccent(here[0])}">
+        <h2 class="g4-venue-name" id="v-${v.id}">${esc(v.name)}</h2>
+        <p class="g4-venue-for">${here.map(e=>`${esc(e.title)} · ${esc(fmtDate(e.startTime,{weekday:'short'}))}`).join("<br>")}</p>
+        ${venueRowsHtml(v, shuttles, t)}
+      </section>`; }).join("")}`;
+}
+function venueRowsHtml(v, shuttles, t){
+  return `<dl class="g4-rows">
+      ${v.address ? `<div><dt>Address</dt><dd>${esc(v.address)}</dd></div>` : ""}
+      ${v.parking ? `<div><dt>Parking</dt><dd>${esc(v.parking)}</dd></div>` : ""}
+      ${shuttles.map(s=>`<div><dt>Shuttle</dt><dd>${esc(s.guestInstructions || `${fmtTime(s.departureTime)} from ${venueOf(s.pickupVenueId)?.name || "the lobby"}`)}</dd></div>`).join("")}
+      ${v.arrivalNote ? `<div><dt>When you arrive</dt><dd>${esc(v.arrivalNote)}</dd></div>` : ""}
+    </dl>
+    ${venueHasUsableAddress(v) ? `<a class="g4-secondary is-small" href="https://maps.google.com/?q=${encodeURIComponent(v.address)}" target="_blank" rel="noopener"><span class="lbl"><span>Open in Maps</span>${UI.arrow}</span><span class="visually-hidden"> (opens in a new tab)</span></a>` : ""}`;
+}
+function renderGroups(el){
+  const groups = data.photoGroups || [];
+  el.innerHTML = `
+    <a class="g4-back" href="#/more" data-back='{"view":"more"}' data-key="groups-back">${UI.back}<span>Back</span></a>
+    <header class="g4-page-head"><h1 class="g4-page-title" tabindex="-1">Photo groups</h1>
+      <p class="g4-page-sub">After lunch on Saturday, photos are taken by group. Find yours so you’re ready when it’s called.</p></header>
+    <label class="g4-field-label" for="g4-group-q">Your name</label>
+    <div class="g4-field">${UI.search}<input id="g4-group-q" class="g4-input" type="search" placeholder="Search by name or group" autocomplete="off" enterkeyhint="search"></div>
+    <div class="g4-groups">${groups.map(r=>{
+      const parts = /^(Group\s+\d+)\s+[—·]\s+(.+)$/.exec(r.title);
+      return `<details class="g4-group" data-group-text="${esc([r.title,...r.names].join(" ").toLowerCase())}"><summary><span class="g4-group-num">${esc(parts ? parts[1] : r.title)}</span><span class="g4-group-who">${esc(parts ? parts[2] : "")}</span><span class="g4-group-count">${r.names.length}</span></summary><ul>${r.names.map(n=>`<li>${esc(n)}</li>`).join("")}</ul></details>`;
+    }).join("")}</div>
+    <p class="g4-none" data-group-empty ${groups.length ? "hidden" : ""}>${groups.length ? "No matching names. Try just a first name." : "Details coming soon."}</p>`;
+  const input = el.querySelector("#g4-group-q");
+  input.addEventListener("input", ()=>{
+    const q = input.value.trim().toLowerCase();
+    let visible = 0;
+    el.querySelectorAll("[data-group-text]").forEach(row=>{
+      row.hidden = !row.getAttribute("data-group-text").includes(q);
+      row.open = !!q && !row.hidden;
+      if(!row.hidden) visible++;
+    });
+    el.querySelector("[data-group-empty]").hidden = visible > 0;
+  });
+}
+
+/* ---------------------------- Sheets ---------------------------- */
+/* One <dialog>: a bottom sheet on phones, a quiet panel on wide screens.
+   Escape, the close button, a tap outside or a downward swipe close it, and
+   focus goes back to what opened it. */
+let sheetOpener = null;
+function openSheet(kicker, title, body, opener, accent, wire){
+  const dlg = document.getElementById("g4-sheet");
+  if(!dlg) return;
+  sheetOpener = opener || document.activeElement;
+  dlg.setAttribute("data-accent", accent || themeKey());
+  const k = document.getElementById("g4-sheet-kicker");
+  k.textContent = kicker || ""; k.hidden = !kicker;
+  document.getElementById("g4-sheet-title").textContent = title;
+  document.getElementById("g4-sheet-body").innerHTML = body;
+  if(!dlg.open){ dlg.showModal(); document.documentElement.classList.add("g4-locked"); }
+  dlg.querySelector(".g4-sheet-body").scrollTop = 0;
+  dlg.querySelector("[data-sheet-close]").focus({preventScroll:true});
+  if(wire) wire(dlg);
+}
+function closeSheet(){
+  const dlg = document.getElementById("g4-sheet");
+  if(!dlg || !dlg.open) return;
+  if(reducedMotion()){ dlg.close(); return; }
+  dlg.classList.add("is-closing");
+  setTimeout(()=>{ dlg.classList.remove("is-closing"); dlg.close(); }, 170);
+}
+function wireSheet(){
+  const dlg = document.getElementById("g4-sheet");
+  if(!dlg) return;
+  dlg.addEventListener("close", ()=>{
+    document.documentElement.classList.remove("g4-locked");
+    const o = sheetOpener; sheetOpener = null;
+    if(o && document.contains(o)) o.focus({preventScroll:true});
+    else { const key = o && o.getAttribute && o.getAttribute("data-key"); const t = key && document.querySelector(`[data-key="${CSS.escape(key)}"]`); t?.focus({preventScroll:true}); }
+  });
+  dlg.addEventListener("cancel", e=>{ e.preventDefault(); closeSheet(); });
+  dlg.addEventListener("click", e=>{ if(e.target === dlg) closeSheet(); });
+  /* Swipe down on the grip or header to dismiss, like a native sheet. */
+  let y0 = null;
+  const head = dlg.querySelector(".g4-sheet-grip");
+  const inner = dlg.querySelector(".g4-sheet-inner");
+  [head, dlg.querySelector(".g4-sheet-head")].forEach(h=>{
+    h.addEventListener("touchstart", e=>{ y0 = e.touches[0].clientY; }, {passive:true});
+    h.addEventListener("touchmove", e=>{ if(y0 === null) return; const dy = Math.max(0, e.touches[0].clientY - y0); inner.style.setProperty("--drag", `${dy}px`); }, {passive:true});
+    h.addEventListener("touchend", e=>{ if(y0 === null) return; const dy = (e.changedTouches[0].clientY - y0); y0 = null; inner.style.removeProperty("--drag"); if(dy > 80) closeSheet(); });
+  });
+}
+function venueSheet(venueId, opener){
+  const v = venueOf(venueId);
+  if(!v) return;
+  const t = now().getTime();
+  const here = guestEvents().filter(e=>e.venueId === v.id);
+  const shuttles = allTransportation().filter(s=>isGuestFacingTransportation(s) && (s.destinationVenueId === v.id || s.pickupVenueId === v.id) && new Date(s.departureTime).getTime() > t - 60*60000);
+  const body = `${venueRowsHtml(v, shuttles, t)}
+    ${venueHasUsableAddress(v) ? "" : `<p class="g4-fine">Map links are off in this demo because the addresses are fictional. On a real wedding site, this opens your maps app.</p>`}
+    ${here.length ? `<p class="g4-fine">${here.map(e=>`${esc(e.title)} · ${esc(fmtDate(e.startTime,{weekday:'long'}))} ${fmtTime(e.startTime)}`).join("<br>")}</p>` : ""}`;
+  openSheet("Getting there", v.name, body, opener, eventAccent(here[0]));
+}
+function momentSheet(itemId, opener){
+  const it = tlItem(itemId);
+  if(!it) return;
+  const e = ev(it.eventId);
+  const v = e ? venueOf(e.venueId) : null;
+  const curr = isGuestMomentCurrent(it), past = !curr && now().getTime() >= spanEndOf(it);
+  const subs = Array.isArray(it.guestSubMoments) && it.guestSubMoments.length ? `<h3 class="g4-sub">In order</h3><ol class="g4-plain-list">${it.guestSubMoments.map(s=>`<li>${esc(s)}</li>`).join("")}</ol>` : "";
+  const cd = !curr && !past && isSameDay(new Date(it.time), now()) ? humanCountdown(it.time) : "";
+  const onEventPage = (state.route||{}).view === "event" && state.route.eventId === (e && e.id);
+  const body = `<p class="g4-sheet-when">${curr ? '<span class="g4-now">Now</span> ' : past ? '<span class="g4-earlier">Earlier</span> ' : ""}${esc(fmtDate(it.time,{weekday:'long'}))}, ${momentRangeLabel(it)}${cd ? ` · ${cd}` : ""}</p>
+      ${it.guestNote ? `<p class="g4-sheet-lede">${esc(it.guestNote)}</p>` : ""}
+      ${subs}
+      ${v ? `<p class="g4-sheet-place"><button type="button" class="g4-place" data-venue="${esc(v.id)}">${UI.pin}<span>${esc(v.name)}</span><span class="visually-hidden">: address and parking</span></button></p>` : ""}
+      ${e && !onEventPage ? `<a class="g4-textlink" href="${routeHash({view:'event', eventId:e.id})}" data-route='${esc(JSON.stringify({view:"event", eventId:e.id}))}' data-sheet-then>The ${esc(e.title)} program ${UI.arrow}</a>` : ""}`;
+  openSheet(e ? e.title : "", vidhiStripSidePrefix(displayTitle(it)), body, opener, eventAccent(e));
+}
+function eventSheet(eventId, opener){
+  const e = ev(eventId);
+  if(!e) return;
+  const v = venueOf(e.venueId);
+  const items = guestTimelineForEvent(e.id);
+  const body = `<p class="g4-sheet-when">${esc(fmtDate(e.startTime,{weekday:'long',month:'long',day:'numeric'}))}, ${eventRangeLabel(e)}</p>
+      <p class="g4-sheet-lede">${esc(eventLine(e))}</p>
+      ${items.length ? `<ol class="g4-plain-list is-timed">${items.slice(0,5).map(it=>`<li><span>${fmtTime(it.time)}</span>${esc(vidhiStripSidePrefix(displayTitle(it)))}</li>`).join("")}${items.length > 5 ? `<li class="g4-quiet"><span></span>and ${items.length - 5} more</li>` : ""}</ol>` : ""}
+      ${v ? `<p class="g4-sheet-place"><button type="button" class="g4-place" data-venue="${esc(v.id)}">${UI.pin}<span>${esc(v.name)}</span><span class="visually-hidden">: address and parking</span></button></p>` : ""}
+      <a class="g4-textlink" href="${routeHash({view:'event', eventId:e.id})}" data-route='${esc(JSON.stringify({view:"event", eventId:e.id}))}' data-sheet-then>The full program ${UI.arrow}</a>`;
+  openSheet(relativeDayPhrase(e.startTime), e.title, body, opener, eventAccent(e));
+}
+function installSheet(kind, opener){
+  const steps = kind === "android"
+    ? `<ol class="g4-plain-list"><li>Open this site in Chrome. If you scanned the QR code in another app, use its menu to open in Chrome first.</li><li>Tap the three-dot menu, then <b>Add to Home screen</b> or <b>Install</b>.</li><li>Confirm with <b>Install</b> or <b>Add</b>.</li></ol><p class="g4-fine">A shortcut may open in Chrome rather than its own window. That’s fine.</p>`
+    : `<ol class="g4-plain-list"><li>Open this site in Safari.</li><li>Tap Share (the square with an arrow). It may be inside the More menu.</li><li>Choose <b>Add to Home Screen</b>, leave <b>Open as Web App</b> on if you see it, and tap <b>Add</b>.</li></ol>`;
+  openSheet("This site", "Add to your Home Screen", `${steps}<p class="g4-fine">No download or account needed.</p><button type="button" class="g4-textlink" data-install-dismiss>Don’t suggest this again</button>`, opener, null, dlg=>{
+    dlg.querySelector("[data-install-dismiss]")?.addEventListener("click", ()=>{
+      installDismissed = true;
+      try{ localStorage.setItem('wedding_guest_install_dismissed', '1'); }catch(e){}
+      closeSheet(); if((state.route||{}).view === "more") renderView(false);
+    });
+  });
+}
+
+/* ---------------------------- Demo clock ---------------------------- */
 function opsMomentLink(){
   /* On the portfolio, Guest and Ops sit side by side under /demos/. The link
      carries only a timestamp; nothing from this browser goes with it. */
   if(!state.simDate || !/\/demos\/wedding-guest(?:\.html)?\/?$/.test(location.pathname)) return "";
-  return `<a class="demo-clock-ops" href="${location.pathname.replace(/wedding-guest(\.html)?\/?$/, "wedding-ops$1")}?at=${encodeURIComponent(localDateTimeValue(now()))}">See this moment in Ops ${UI_ICONS.arrow}</a>`;
+  return `<a class="g4-textlink" href="${location.pathname.replace(/wedding-guest(\.html)?\/?$/, "wedding-ops$1")}?at=${encodeURIComponent(localDateTimeValue(now()))}">See this moment in Ops ${UI.arrow}</a>`;
 }
-function wireGuestDemoClock(){
-  if(!isPreviewMode()) return;
-  const preset = document.getElementById("guest-demo-preset");
-  const custom = document.getElementById("guest-demo-custom");
-  function setDemo(value){
-    if(!value) return;
-    const d = new Date(value);
-    if(Number.isNaN(d.getTime())) return;
-    state.simDate = d;
-    try{ localStorage.setItem(LS_KEYS.SIM_DATE, d.toISOString()); }catch(e){}
-    rerenderAll();
-  }
-  preset?.addEventListener("change", ()=>setDemo(preset.value));
-  document.querySelectorAll("[data-demo-at]").forEach(b=>b.addEventListener("click", ()=>setDemo(b.getAttribute("data-demo-at"))));
-  document.getElementById("guest-demo-apply")?.addEventListener("click", ()=>setDemo(custom.value));
-  document.getElementById("guest-demo-live")?.addEventListener("click", ()=>{
-    state.simDate = null;
-    try{ localStorage.setItem(LS_KEYS.SIM_DATE, "real"); }catch(e){}
-    rerenderAll();
+function demoSheet(opener){
+  const cur = state.simDate ? localDateTimeValue(now()) : "";
+  const groups = [...new Set(GUEST_DEMO_PRESETS.map(p=>p.group))];
+  const groupName = {Thu:"Thursday", Fri:"Friday", Sat:"Saturday", Sun:"Sunday"};
+  const body = `<p class="g4-sheet-lede">A portfolio demo: the wedding, the people and the places are fictional. Privacy-preserving regional analytics are on; nothing you type leaves this browser.</p>
+      <h3 class="g4-sub">See another moment</h3>
+      ${groups.map(g=>`<div class="g4-moment-group"><p class="g4-moment-day">${esc(groupName[g] || g)}</p><div class="g4-moment-chips">${GUEST_DEMO_PRESETS.filter(p=>p.group===g).map(p=>`<button type="button" class="g4-chip ${p.value===cur?'is-on':''}" data-demo-at="${p.value}" ${p.value===cur?'aria-current="true"':''}><span>${esc(p.label)}</span><small>${esc(fmtTime(new Date(p.value)))}</small></button>`).join("")}</div></div>`).join("")}
+      <h3 class="g4-sub"><label for="g4-demo-custom">Or pick a date and time</label></h3>
+      <div class="g4-demo-custom"><input id="g4-demo-custom" type="datetime-local" value="${localDateTimeValue(now())}"><button class="g4-secondary is-small" id="g4-demo-apply" type="button"><span class="lbl"><span>Go</span></span></button></div>
+      <div class="g4-demo-foot"><button class="g4-textlink" id="g4-demo-live" type="button" ${state.simDate ? "" : "disabled"}>Use the real time</button>${opsMomentLink()}</div>`;
+  openSheet("Demo clock", state.simDate ? `${fmtDate(now(),{weekday:'long'})}, ${fmtTime(now())}` : "Real time", body, opener, null, dlg=>{
+    const setDemo = value=>{
+      if(value === null){ state.simDate = null; try{ localStorage.setItem(LS_KEYS.SIM_DATE, "real"); }catch(e){} }
+      else { const d = new Date(value); if(Number.isNaN(d.getTime())) return; state.simDate = d; try{ localStorage.setItem(LS_KEYS.SIM_DATE, d.toISOString()); }catch(e){} }
+      sheetOpener = null;
+      closeSheet();
+      document.documentElement.classList.add("g4-moment-change");
+      setTimeout(()=>document.documentElement.classList.remove("g4-moment-change"), 900);
+      state.scheduleDay = null;
+      if((state.route||{}).view !== "home") navigate({view:"home"});
+      else { updateChrome(); renderView(true); }
+      updateChrome();
+      setTimeout(()=>document.querySelector(".g4-demo:not([hidden])")?.focus({preventScroll:true}), 200);
+      liveStatus(state.simDate ? `Demo clock set to ${fmtDate(now(),{weekday:'long'})}, ${fmtTime(now())}` : "Demo clock set to the real time");
+    };
+    dlg.querySelectorAll("[data-demo-at]").forEach(b=>b.addEventListener("click", ()=>setDemo(b.getAttribute("data-demo-at"))));
+    dlg.querySelector("#g4-demo-apply")?.addEventListener("click", ()=>setDemo(dlg.querySelector("#g4-demo-custom").value));
+    dlg.querySelector("#g4-demo-live")?.addEventListener("click", ()=>setDemo(null));
   });
 }
-function rerenderAll(){
-  /* A new demo time redraws everything; the sheet closes and focus goes back
-     to the clock in the header, which now shows the new time. */
-  g3Opener = null;
-  g3CloseSheet();
-  renderShell(); renderActiveView();
-  document.querySelector("[data-g3-clock]")?.focus({preventScroll:true});
-  const status = document.getElementById("guest-live-status");
-  if(status) status.textContent = state.simDate ? `Demo clock set to ${fmtDate(now(),{weekday:'long'})}, ${fmtTime(now())}` : "Demo clock set to the real time";
-}
-const NAV = [
-  {view:"home", href:"#/", label:"Today", labelBefore:"Home", icon:"home", attr:"data-route-home"},
-  {view:"timeline", href:"#/schedule", label:"Schedule", icon:"schedule", attr:"data-route-schedule"},
-  {view:"seating", href:"#/seating", label:"Seating", icon:"seat", attr:"data-route-seating"},
-  {view:"guide", href:"#/guide", label:"Guide", icon:"guide", attr:"data-route-guide"}
-];
-function navLabel(n){ return n.labelBefore && getPhase() !== "week" ? n.labelBefore : n.label; }
-function renderGuestShell(){
-  const app = document.getElementById("app");
-  app.innerHTML = `
-    <div class="guest-app ${guestThemeClass()}" data-sky="${skyPhase()}">
-      <a class="skip-link" href="#guest-main">Skip to content</a>
-      <header class="guest-header">
-        <div class="guest-header-inner">
-          <a class="monogram" href="#/" data-route-home>${coupleMonogram()}<span class="visually-hidden">, home</span></a>
-          <nav class="guest-nav" aria-label="Wedding website">
-            ${NAV.map(n=>`<a class="nav-link" href="${n.href}" ${n.attr} data-nav="${n.view}">${esc(navLabel(n))}</a>`).join("")}
-          </nav>
-          ${g3ClockChipHtml()}
-          <span class="header-date">${esc(fmtDate(weddingWeekBounds().start+"T12:00:00",{month:'short',day:'numeric'}))}–${esc(fmtDate(weddingWeekBounds().end+"T12:00:00",{day:'numeric'}))}</span>
-        </div>
-      </header>
-      ${guestInstallBannerHtml()}
-      <main id="guest-main" tabindex="-1">
-        <div id="guest-view-home" class="guest-view"></div>
-        <div id="guest-view-timeline" class="guest-view"></div>
-        <div id="guest-view-seating" class="guest-view"></div>
-        <div id="guest-view-guide" class="guest-view"></div>
-      </main>
-      <footer class="guest-footer">
-        ${isGuestStandalone() ? `<button type="button" class="btn" data-refresh-guest>Refresh latest schedule</button>` : ""}
-        <div class="footer-seal" aria-hidden="true">${motifSvg("countdown","is-mini")}</div>
-        <div class="footer-mark">${esc(data.wedding.coupleNames)}</div>
-        <div class="footer-date">${fmtDate(weddingWeekBounds().start+"T00:00:00",{month:'long', year:'numeric'})} · ${esc(data.wedding.city || "")}</div>
-      </footer>
-      <nav class="tabbar" aria-label="Wedding website, quick">
-        ${NAV.map(n=>`<a class="tab" href="${n.href}" ${n.attr} data-nav="${n.view}">${UI_ICONS[n.icon]}<span>${esc(navLabel(n))}</span></a>`).join("")}
-      </nav>
-      <div class="sr-status visually-hidden" aria-live="polite" id="guest-live-status"></div>
-      ${g3SheetShellHtml()}
-    </div>`;
-  updateShellChrome();
-  wireGuestShellEvents();
-}
-function updateShellChrome(){
-  applyGuestTheme();
-  applySky();
-  document.querySelectorAll("[data-nav]").forEach(link=>{
-    const active = link.getAttribute("data-nav") === state.guestView;
-    link.classList.toggle("active", active);
-    if(active) link.setAttribute("aria-current", "page"); else link.removeAttribute("aria-current");
-  });
-}
-function wireGuestShellEvents(){
-  document.querySelector('[data-dismiss-install]')?.addEventListener('click', (event)=>{
-    installBannerDismissed = true;
-    try { localStorage.setItem('wedding_guest_install_dismissed', '1'); } catch(e) {}
-    event.currentTarget.closest('.guest-install-banner').remove();
-  });
-  document.querySelector('[data-refresh-guest]')?.addEventListener('click', ()=>window.location.reload());
-  wireG3Sheet();
-}
-/* The tab bar steps aside while the on-screen keyboard is up, so a name
-   search keeps the whole visible area. */
-function watchKeyboard(){
-  const vv = window.visualViewport;
-  if(!vv) return;
-  const check = ()=>{
-    const open = window.innerHeight - vv.height > 140 && document.activeElement && /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName);
-    document.documentElement.classList.toggle("kb-open", !!open);
-  };
-  vv.addEventListener("resize", check);
-  document.addEventListener("focusout", ()=>setTimeout(check, 120));
-}
-function wireGlobalNavigation(){
-  document.addEventListener("click", (e)=>{
-    if(e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
-    const t = e.target.closest("[data-route-home],[data-route-schedule],[data-route-seating],[data-route-guide],[data-route-event],[data-day],[data-day-jump],[data-route-back],[data-copy-hashtag]");
-    if(!t || !document.querySelector(".guest-app")) return;
-    if(t.hasAttribute("data-copy-hashtag")){ e.preventDefault(); copyHashtagWithAck(t); return; }
-    e.preventDefault();
-    if(t.hasAttribute("data-day") || t.hasAttribute("data-day-jump")){
-      const target = t.getAttribute("data-day") || t.getAttribute("data-day-jump");
-      const days = [HOME_DAY_ALL, ...guestDayGroups().map(d=>d.id)];
-      const from = days.indexOf(state.homeDay || defaultProgrammeDay());
-      const to = days.indexOf(target);
-      state.keepScroll = true;
-      pendingFocusKey = null;
-      navigate({view:"home", day: target === defaultProgrammeDay() ? null : target}, {replace: !t.hasAttribute("data-day-jump"), direction: Math.sign(to - from)});
-      placeDayInk(true);
-      const chip = document.querySelector(`.day-chip[data-day="${CSS.escape(target)}"]`);
-      if(t.hasAttribute("data-day-jump")) document.getElementById("programme")?.scrollIntoView({block:"start", behavior: reducedMotion() ? "auto" : "smooth"});
-      chip?.focus({preventScroll:true});
-      const status = document.getElementById("guest-live-status");
-      if(status) status.textContent = `Showing ${target === HOME_DAY_ALL ? "the whole weekend" : dayLabelLong(target)}`;
-      return;
-    }
-    if(t.hasAttribute("data-route-back")){ goBackTo({view:"timeline", eventId:null}, t.getAttribute("data-route-back")); return; }
-    if(t.hasAttribute("data-route-event")) { navigate({view:"timeline", eventId:t.getAttribute("data-route-event")}, {returnKey: t.getAttribute("data-return-key")}); return; }
-    if(t.hasAttribute("data-route-schedule")) { navigate({view:"timeline", eventId:null}); return; }
-    if(t.hasAttribute("data-route-seating")) { navigate({view:"seating"}); return; }
-    if(t.hasAttribute("data-route-guide")) { navigate({view:"guide"}, {returnKey: t.getAttribute("data-return-key")}); return; }
-    if(t.hasAttribute("data-route-home")) { navigate({view:"home", day:null}); return; }
-  });
-  document.addEventListener("keydown", (e)=>{
-    const chip = e.target.closest && e.target.closest(".day-chip");
-    if(!chip || !["ArrowLeft","ArrowRight","Home","End"].includes(e.key)) return;
-    const chips = [...document.querySelectorAll(".day-chip")];
-    const i = chips.indexOf(chip);
-    const j = e.key === "Home" ? 0 : e.key === "End" ? chips.length-1 : Math.max(0, Math.min(chips.length-1, i + (e.key === "ArrowRight" ? 1 : -1)));
-    e.preventDefault();
-    chips[j].click();
-  });
-  window.addEventListener("popstate", ()=>applyRoute(true));
-  window.addEventListener("resize", ()=>placeDayInk(false));
-}
-let navStackDepth = 0;
-function goBackTo(route, focusKey){
-  if(navStackDepth > 0){ history.back(); return; }
-  pendingFocusKey = focusKey || null;
-  navigate(route, {replace:true});
-}
+
+/* ---------------------------- Hashtag ---------------------------- */
 async function copyHashtagWithAck(btn){
-  await copyHashtag(btn.closest(".hashtag") || btn);
+  await copyHashtag(btn.closest(".g4-share") || btn.closest("section") || btn);
   btn.classList.add("is-done");
   petalBurst(btn);
   clearTimeout(btn._ackTimer);
   btn._ackTimer = setTimeout(()=>btn.classList.remove("is-done"), 2200);
 }
 
-/* ---------------------------- Views ---------------------------- */
-const VIEW_IDS = {home:"guest-view-home", timeline:"guest-view-timeline", seating:"guest-view-seating", guide:"guest-view-guide"};
-function renderGuestActiveView(){
-  document.querySelectorAll(".guest-view").forEach(v=>v.classList.remove("active"));
-  const el = document.getElementById(VIEW_IDS[state.guestView] || VIEW_IDS.home);
-  el.classList.add("active");
-  const couple = "Anika & Jay";
-  if(state.guestView === "timeline"){
-    renderGuestTimeline();
-    document.title = (state.guestScheduleEventId ? `${ev(state.guestScheduleEventId).title} · ` : "Schedule · ") + `Wedding Guest View Demo · ${couple}`;
-  } else if(state.guestView === "seating"){
-    renderSeatingView(el);
-    document.title = `Find your table · Wedding Guest View Demo · ${couple}`;
-  } else if(state.guestView === "guide"){
-    renderGuideView(el);
-    document.title = `Ceremony guide · Wedding Guest View Demo · ${couple}`;
-  } else {
-    renderGuestHome();
-    document.title = `Wedding Guest View Demo · ${couple}`;
-  }
-}
-function renderGuestHome(){
-  applyGuestTheme();
-  const el = document.getElementById("guest-view-home");
-  el.innerHTML = `
-    <div id="guest-clock-hero">${answerHtml()}</div>
-    <div id="guest-clock-programme">${g3ProgramHtml()}</div>
-    ${getPhase() === "post" && !memoriesHref() ? "" : hashtagHtml()}`;
-  wireSeatFinders(el);
-  requestAnimationFrame(()=>placeDayInk(false));
-  navDirection = 0;
-}
-function renderGuestTimeline(){
-  applyGuestTheme();
-  const el = document.getElementById("guest-view-timeline");
-  const eventObj = state.guestScheduleEventId ? ev(state.guestScheduleEventId) : null;
-  if(!eventObj){ state.guestScheduleEventId = null; renderGuestSchedulePicker(el); return; }
-  renderGuestScheduleForEvent(el, eventObj);
-}
-function renderGuestSchedulePicker(el){
-  const days = guestDayGroups();
-  const total = guestEvents().length;
-  el.innerHTML = `
-    ${guestPreviewLabelHtml()}
-    <header class="page-head">
-      <p class="page-kicker">${getPhase() === "post" ? "Relive the celebration" : "The schedule"}</p>
-      <h1 class="page-title">${total} celebrations, ${days.length} days</h1>
-    </header>
-    ${days.length ? days.map(day=>`
-      <section class="sched-day" aria-labelledby="sched-${day.id}">
-        <h2 class="sched-day-label" id="sched-${day.id}">${esc(dayLabelLong(day.id))}${day.id===todayKey()?' <span class="tag">Today</span>':''}</h2>
-        <ul class="sched-list">
-          ${day.events.map(e=>{
-            const st = eventStatus(e);
-            const venue = venueOf(e.venueId);
-            const n = guestTimelineForEvent(e.id).length;
-            return `<li><a class="sched-row is-${st}" href="${routeHash({view:'timeline', eventId:e.id})}" data-route-event="${e.id}" data-return-key="sched-${e.id}" data-guest-schedule-open="${e.id}" data-accent="${eventAccentKey(e)}">
-              <span class="sched-time">${fmtTime(e.startTime)}<span class="sched-time-end">– ${fmtTime(e.endTime)}</span></span>
-              <span class="sched-copy"><span class="sched-mood">${esc(guestEventMood(e))}${st==="live" ? ' <span class="tag tag-now"><span class="live-dot" aria-hidden="true"></span>Live now</span>' : st==="past" ? ' <span class="tag tag-past">Ended</span>' : ""}</span><span class="sched-title">${esc(e.title)}</span><span class="sched-meta">${venue ? esc(venue.name) : "Venue TBD"} · ${n ? `${n} moment${n===1?'':'s'}` : "Details coming soon"}</span></span>
-              <span class="sched-art" aria-hidden="true">${motifSvg(artKey(e),"is-mini")}</span>
-            </a></li>`;
-          }).join("")}
-        </ul>
-      </section>`).join("") : `<p class="empty">The schedule will be posted soon — check back closer to the date.</p>`}
-    ${hashtagHtml()}`;
-}
-function guestEventDirectoryHtml(eventId){
-  if(eventId === "event_reception"){
-    const tables = data.seatingTables || [];
-    return `<section class="detail-section" aria-labelledby="dir-title"><h2 class="section-title" id="dir-title">Reception seating</h2>
-      ${tables.length ? seatFinderHtml({withList:true}) : `<p class="empty">Details coming soon.</p>`}</section>`;
-  }
-  if(eventId !== "event_wedding") return "";
-  const groups = data.photoGroups || [];
-  return `<section class="detail-section" aria-labelledby="dir-title"><h2 class="section-title" id="dir-title">Wedding photo groups</h2>
-    <p class="detail-note">After lunch, photos are taken by group. Find yours so you’re ready when it’s called.</p>
-    <label class="seat-label" for="guest-directory-search">Find your photo group</label>
-    <div class="seat-field"><span class="seat-field-icon">${UI_ICONS.search}</span><input id="guest-directory-search" class="seat-input" type="search" placeholder="Search by name or group" autocomplete="off" enterkeyhint="search"></div>
-    <div class="group-list">${groups.map(r=>{
-      const parts = /^(Group\s+\d+)\s+[—·]\s+(.+)$/.exec(r.title);
-      return `<details class="group-record" data-directory-text="${esc([r.title,...r.names].join(" ").toLowerCase())}"><summary><span>${esc(parts ? parts[1] : r.title)}${parts ? ` <span class="group-family">${esc(parts[2])}</span>` : ""}</span><span class="group-count">${r.names.length} guests</span></summary><ul>${r.names.map(n=>`<li>${esc(n)}</li>`).join("")}</ul></details>`;
-    }).join("")}</div>
-    <p class="seat-none" data-directory-empty ${groups.length ? "hidden" : ""}>${groups.length ? "No matching names or groups. Try a first name only." : "Details coming soon."}</p>
-  </section>`;
-}
-function wireGuestDirectory(el){
-  const input = el.querySelector("#guest-directory-search");
-  if(!input) return;
-  input.addEventListener("input", () => {
-    const query = input.value.trim().toLowerCase();
-    let visible = 0;
-    el.querySelectorAll("[data-directory-text]").forEach(row => {
-      row.hidden = !row.getAttribute("data-directory-text").includes(query);
-      row.open = !!query && !row.hidden;
-      if(!row.hidden) visible++;
-    });
-    el.querySelector("[data-directory-empty]").hidden = visible > 0;
-  });
-}
-function eventProgrammeHtml(e){
-  const items = guestTimelineForEvent(e.id);
-  const tracks = e.id === VIDHI_EVENT_ID ? vidhiComputeTracks(items) : null;
-  if(tracks){
-    const s = vidhiScheduleSections(tracks);
-    const list = arr => `<ol class="moments">${arr.map(it=>momentRowHtml(it, {stripSide:true})).join("")}</ol>`;
-    return `${s.shared.length ? `<h3 class="sub-label">Starting together</h3>${list(s.shared)}` : ""}
-      <h3 class="sub-label">Two homes, two rituals, at the same time</h3>
-      <div class="detail-tracks"><div><h4 class="track-label">${esc(sideLabel("partnerOne"))}</h4>${s.partnerOne.length ? list(s.partnerOne) : '<p class="prog-empty">Nothing scheduled yet.</p>'}</div><div><h4 class="track-label">${esc(sideLabel("partnerTwo"))}</h4>${s.partnerTwo.length ? list(s.partnerTwo) : '<p class="prog-empty">Nothing scheduled yet.</p>'}</div></div>
-      <p class="tracks-bridge"><span class="merge-knot" aria-hidden="true"></span><span class="moment-time">${esc(fmtTime(s.merge.time))}</span> ${esc(displayTitle(s.merge))} — both sides come together</p>
-      ${s.together.length ? `<h3 class="sub-label">Together</h3>${list(s.together)}` : ""}`;
-  }
-  return items.length ? `<ol class="moments">${items.map(it=>momentRowHtml(it)).join("")}</ol>` : `<p class="prog-empty">Schedule details coming soon.</p>`;
-}
-function renderGuestScheduleForEvent(el, e){
-  const venue = venueOf(e.venueId);
-  const events = guestEvents();
-  const idx = events.findIndex(x=>x.id === e.id);
-  const prev = events[idx-1], next = events[idx+1];
-  const st = eventStatus(e);
-  el.innerHTML = `
-    ${guestPreviewLabelHtml()}
-    <nav class="detail-nav" aria-label="Event navigation">
-      <a class="back-link" href="#/schedule" data-route-back="sched-${e.id}">${UI_ICONS.back} All events</a>
-      <span class="detail-count">${idx+1} of ${events.length}</span>
-    </nav>
-    <header class="detail-head folio" data-accent="${eventAccentKey(e)}">
-      <div class="folio-art" aria-hidden="true">${motifSvg(artKey(e))}</div>
-      <p class="page-kicker">${st === "live" ? '<span class="live-dot" aria-hidden="true"></span>Happening now · ' : st === "past" ? "Ended · " : ""}${esc(guestEventMood(e))}</p>
-      <h1 class="page-title">${esc(e.title)}</h1>
-      <p class="answer-mood">${esc(guestEventLine(e))}</p>
-      <dl class="facts">
-        ${factRow("When", `<span class="fact-main">${esc(fmtDate(e.startTime,{weekday:'long',month:'long',day:'numeric'}))}</span><span class="fact-sub">${eventRangeLabel(e)}</span>`)}
-        ${factRow("Where", whereHtml(venue))}
-        ${shuttleFactHtml(e)}
-      </dl>
-    </header>
-    ${e.id === "event_wedding" ? `<div id="guest-clock-brochure-event"><section class="tool-row is-guide" aria-label="Ceremony guide"><span class="tool-icon" aria-hidden="true">${UI_ICONS.guide}</span><div class="tool-copy"><span class="tool-kicker">Ceremony guide</span><h2 class="tool-title">Follow every ritual</h2><p>What each moment means, when it happens and what to look for. Prints nicely, too.</p></div><a class="tool-action" href="#/guide" data-route-guide data-return-key="detail-guide">Open the guide ${UI_ICONS.arrow}</a></section></div>` : ""}
-    <div id="guest-clock-event-camera">${guestLivePhotoCtaHtml(e.id)}</div>
-    <section class="detail-section" aria-labelledby="prog-title"><h2 class="section-title" id="prog-title">Schedule</h2>${eventProgrammeHtml(e)}</section>
-    ${guestEventDirectoryHtml(e.id)}
-    <nav class="hop" aria-label="Other events">
-      ${prev ? `<a class="hop-link is-prev" href="${routeHash({view:'timeline', eventId:prev.id})}" data-route-event="${prev.id}" data-accent="${eventAccentKey(prev)}"><span class="hop-dir">${UI_ICONS.back} Previous</span><span class="hop-title">${esc(prev.title)}</span></a>` : "<span></span>"}
-      ${next ? `<a class="hop-link is-next" href="${routeHash({view:'timeline', eventId:next.id})}" data-route-event="${next.id}" data-accent="${eventAccentKey(next)}"><span class="hop-dir">Next ${UI_ICONS.arrow}</span><span class="hop-title">${esc(next.title)}</span></a>` : "<span></span>"}
-    </nav>
-    ${hashtagHtml()}`;
-  wireGuestDirectory(el);
-  wireSeatFinders(el);
-}
-function renderSeatingView(el){
-  const reception = ev("event_reception");
-  const venue = reception ? venueOf(reception.venueId) : null;
-  el.innerHTML = `
-    ${guestPreviewLabelHtml()}
-    <header class="page-head folio" data-accent="reception">
-      <div class="folio-art" aria-hidden="true">${motifSvg("reception")}</div>
-      <p class="page-kicker">Reception seating</p>
-      <h1 class="page-title">Find your table</h1>
-      <p class="answer-mood">${reception ? `${esc(fmtDate(reception.startTime,{weekday:'long',month:'long',day:'numeric'}))} · ${esc(venue ? venue.name : "")}. Seating opens at 7:00 PM.` : ""}</p>
-    </header>
-    ${seatFinderHtml({withList:true, label:"Your name"})}
-    <section class="detail-section" aria-labelledby="hall-title"><h2 class="section-title" id="hall-title">The room</h2>${hallPlanSvg(null)}</section>`;
-  wireSeatFinders(el);
-}
-
-/* ---------------------------- Seating route (printed QR) ---------------------------- */
-function isSeatingRoute(){ return /\/seating\/?$/.test(location.pathname); }
-function renderSeatingPage(){
-  document.title = "Find Your Table · Anika & Jay Demo";
-  document.getElementById("app").innerHTML = `<div class="guest-app guest-theme-reception seating-page" data-sky="night">
-    <main class="seating-shell" id="guest-main">
-      <p class="monogram is-static" aria-hidden="true">${coupleMonogram()}</p>
-      <p class="page-kicker">Reception seating</p>
-      <h1 class="page-title">Find your table</h1>
-      <p class="seating-intro">Search your name below and we’ll point you to your place for the celebration.</p>
-      ${seatFinderHtml({withList:true, label:"Guest name"})}
-      <a class="back-link" href="${isSeatingRoute() ? "/" : "#/"}">${UI_ICONS.back} Return to the wedding website</a>
-    </main></div>`;
-  wireSeatFinders(document);
-  document.querySelector(".seat-input")?.focus({preventScroll:true});
-}
-
-/* ---------------------------- Clock ---------------------------- */
-function updateGuestClockHtml(id, html){
-  const target = document.getElementById(id);
-  if(!target || target.innerHTML === html) return false;
-  if(target.contains(document.activeElement) && target.querySelector("input:focus")) return false;
-  target.innerHTML = html;
-  return true;
-}
-function refreshGuestClock(){
-  if(document.hidden || parseRoute().view === "seating-page" || !document.querySelector(".guest-app")) return;
-  applyGuestTheme();
-  applySky();
-  if(state.guestView === "home"){
-    const hero = document.getElementById("guest-clock-hero");
-    const prevKey = hero?.querySelector("[data-answer-key]")?.getAttribute("data-answer-key");
-    const finderValue = hero?.querySelector(".seat-input")?.value || "";
-    const html = answerHtml();
-    const tmp = document.createElement("div"); tmp.innerHTML = html;
-    const newKey = tmp.firstElementChild?.getAttribute("data-answer-key");
-    if(hero && !(hero.querySelector(".seat-input") === document.activeElement)){
-      if(hero.innerHTML !== html){
-        const sameMoment = prevKey && newKey && prevKey === newKey;
-        if(sameMoment){
-          /* Same moment: only the small living parts change (sun, countdowns,
-             beads), so swap those in place and keep the motif still. */
-          ["answer-top",".countdown",".g3-meta",".g3-progress",".answer-tracks",".g3-next",".g3-actions"].forEach(sel=>{
-            const s = sel.startsWith(".") ? sel : "."+sel;
-            const a = hero.querySelector(s), b = tmp.querySelector(s);
-            if(a && b && a.outerHTML !== b.outerHTML) a.replaceWith(b);
-          });
-        } else {
-          hero.innerHTML = html;
-          if(finderValue){ const inp = hero.querySelector(".seat-input"); if(inp){ inp.value = finderValue; inp.dispatchEvent(new Event("input")); } }
-          wireSeatFinders(hero);
-          if(prevKey && newKey){
-            hero.firstElementChild.classList.add("is-arriving");
-            const status = document.getElementById("guest-live-status");
-            if(status) status.textContent = `${hero.querySelector(".answer-kicker")?.textContent || ""}: ${hero.querySelector(".answer-title")?.textContent || ""}`;
-          }
-        }
-      }
+/* ---------------------------- Events ---------------------------- */
+function wireGlobal(){
+  document.addEventListener("click", e=>{
+    if(e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    const t = e.target.closest("[data-sheet-close],[data-venue],[data-moment],[data-event-sheet],[data-demo-open],[data-install],[data-refresh],[data-copy-hashtag],[data-day],[data-back],[data-route],[data-tab],[data-sub],[data-nav-home]");
+    if(!t || !document.querySelector(".g4")) return;
+    const inSheet = !!t.closest("#g4-sheet");
+    const opener = inSheet ? sheetOpener : t;
+    if(t.hasAttribute("data-sheet-close")){ closeSheet(); return; }
+    if(t.hasAttribute("data-copy-hashtag")){ e.preventDefault(); copyHashtagWithAck(t); return; }
+    if(t.hasAttribute("data-venue")){ e.preventDefault(); venueSheet(t.getAttribute("data-venue"), opener); return; }
+    if(t.hasAttribute("data-moment")){ e.preventDefault(); momentSheet(t.getAttribute("data-moment"), opener); return; }
+    if(t.hasAttribute("data-event-sheet")){ e.preventDefault(); eventSheet(t.getAttribute("data-event-sheet"), opener); return; }
+    if(t.hasAttribute("data-demo-open")){ e.preventDefault(); demoSheet(t); return; }
+    if(t.hasAttribute("data-install")){ e.preventDefault(); installSheet(t.getAttribute("data-install"), t); return; }
+    if(t.hasAttribute("data-refresh")){ e.preventDefault(); window.location.reload(); return; }
+    if(t.hasAttribute("data-day")){
+      e.preventDefault();
+      state.scheduleDay = t.getAttribute("data-day");
+      const days = guestDayGroups().map(d=>d.id);
+      const dir = Math.sign(days.indexOf(state.scheduleDay) - days.indexOf((state.route||{}).day || defaultScheduleDay()));
+      history.replaceState(null, "", routeHash({view:"schedule", day: state.scheduleDay === defaultScheduleDay() ? null : state.scheduleDay}));
+      state.route = parseRoute();
+      const y = window.scrollY;
+      renderView(false);
+      window.scrollTo(0, y);
+      const panel = document.getElementById("g4-day-panel");
+      if(panel && !reducedMotion()){ panel.classList.add(dir < 0 ? "from-left" : "from-right"); }
+      document.querySelector(`[data-day="${CSS.escape(state.scheduleDay)}"]`)?.focus({preventScroll:true});
+      liveStatus(`Showing ${dayLabelLong(state.scheduleDay)}`);
+      return;
     }
-    updateGuestClockHtml("g3-near", g3NearHtml());
+    if(t.hasAttribute("data-back")){ e.preventDefault(); goBack(JSON.parse(t.getAttribute("data-back"))); return; }
+    if(t.hasAttribute("data-route")){
+      e.preventDefault();
+      const route = JSON.parse(t.getAttribute("data-route"));
+      if(t.hasAttribute("data-sheet-then") || inSheet){ sheetOpener = null; closeSheet(); }
+      navigate(route, {replace: t.hasAttribute("data-replace")});
+      if(t.hasAttribute("data-focus-seat")) document.querySelector("#g4-view .g4-input")?.focus({preventScroll:true});
+      return;
+    }
+    if(t.hasAttribute("data-tab") || t.hasAttribute("data-sub") || t.hasAttribute("data-nav-home")){
+      e.preventDefault();
+      const id = t.getAttribute("data-tab") || t.getAttribute("data-sub") || "home";
+      if(id === "schedule") state.scheduleDay = null;
+      /* Tapping the tab you're already on takes you to its top level. */
+      navigate({view:id === "home" ? "home" : id});
+      return;
+    }
+  });
+  document.addEventListener("keydown", e=>{
+    const tab = e.target.closest && e.target.closest(".g4-day");
+    if(!tab || !["ArrowLeft","ArrowRight","Home","End"].includes(e.key)) return;
+    const tabs = [...document.querySelectorAll(".g4-day")];
+    const i = tabs.indexOf(tab);
+    const j = e.key === "Home" ? 0 : e.key === "End" ? tabs.length-1 : Math.max(0, Math.min(tabs.length-1, i + (e.key === "ArrowRight" ? 1 : -1)));
+    e.preventDefault();
+    tabs[j].click();
+  });
+  window.addEventListener("popstate", ()=>{ navDepth = Math.max(0, navDepth-1); applyRoute(true); });
+  /* The tab bar steps aside while the on-screen keyboard is up. */
+  const vv = window.visualViewport;
+  if(vv){
+    const check = ()=>{
+      const open = window.innerHeight - vv.height > 140 && document.activeElement && /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName);
+      document.documentElement.classList.toggle("kb-open", !!open);
+    };
+    vv.addEventListener("resize", check);
+    document.addEventListener("focusout", ()=>setTimeout(check, 120));
   }
-  if(state.guestView === "timeline" && state.guestScheduleEventId){
-    updateGuestClockHtml("guest-clock-event-camera", guestLivePhotoCtaHtml(state.guestScheduleEventId));
+}
+
+/* ---------------------------- The clock ---------------------------- */
+/* Every 30 seconds the page catches up with the time. When the moment on
+   Today changes, the new one arrives with a short fade; otherwise only the
+   small living parts (countdowns, the Now marks) change in place. */
+function refreshClock(){
+  if(document.hidden || isSeatingRoute() || !document.querySelector(".g4")) return;
+  const dlg = document.getElementById("g4-sheet");
+  if(dlg && dlg.open) return;
+  updateChrome();
+  const view = (state.route||{}).view;
+  const el = document.getElementById("g4-view");
+  if(view === "home" && el){
+    const old = el.querySelector("[data-home-key]")?.getAttribute("data-home-key");
+    const tmp = document.createElement("div"); tmp.innerHTML = homeHtml();
+    const fresh = tmp.firstElementChild;
+    if(!old || old !== fresh.getAttribute("data-home-key")){
+      const focusKey = document.activeElement && document.activeElement.getAttribute && document.activeElement.getAttribute("data-key");
+      renderHome(el);
+      el.querySelector(".g4-home")?.classList.add("is-arriving");
+      if(focusKey) document.querySelector(`[data-key="${CSS.escape(focusKey)}"]`)?.focus({preventScroll:true});
+      liveStatus(`${el.querySelector(".g4-eyebrow")?.textContent || ""}: ${el.querySelector(".g4-title")?.textContent || ""}`);
+    } else {
+      [".g4-when",".g4-next",".g4-count",".g4-tracks",".g4-merge"].forEach(sel=>{
+        const a = el.querySelector(".g4-home " + sel), b = fresh.querySelector(sel);
+        if(a && b && a.outerHTML !== b.outerHTML && !a.contains(document.activeElement)) a.replaceWith(b);
+      });
+      const aside = el.querySelector(".g4-aside");
+      if(aside){ const t2 = document.createElement("div"); t2.innerHTML = todayAsideHtml(); if(t2.firstElementChild && aside.innerHTML !== t2.firstElementChild.innerHTML && !aside.contains(document.activeElement)) aside.replaceWith(t2.firstElementChild); }
+    }
   }
-  if(state.guestView === "guide"){
-    const list = document.getElementById("guide-rites");
+  if(view === "guide"){
+    const list = document.getElementById("g4-rites");
     const html = guideRitualsHtml();
-    if(list && list.innerHTML !== html){ list.innerHTML = html; list.querySelector(".rite.is-current")?.classList.add("is-arriving"); }
+    if(list && list.innerHTML !== html && !list.contains(document.activeElement)){ list.innerHTML = html; list.querySelector(".g4-rite.is-now")?.classList.add("is-arriving"); }
   }
+  if(view === "event") updateHtml("g4-camera", livePhotoHtml(state.route.eventId));
   document.querySelectorAll("[data-clock-moment]").forEach(row=>{
-    const item = data.timelineItems.find(t=>t.id===row.getAttribute("data-clock-moment"));
+    const item = tlItem(row.getAttribute("data-clock-moment"));
     if(!item) return;
     const cur = isGuestMomentCurrent(item);
     const past = !cur && now().getTime() >= spanEndOf(item);
-    if(cur && !row.classList.contains("is-current")) row.classList.add("is-arriving");
-    row.classList.toggle("is-current", cur);
+    if(cur && !row.classList.contains("is-now")) row.classList.add("is-arriving");
+    row.classList.toggle("is-now", cur);
     row.classList.toggle("is-past", past);
-    const body = row.querySelector(".moment-body");
-    const tag = row.querySelector(".moment-state");
-    if(cur && !tag) body?.querySelector(".moment-title")?.insertAdjacentHTML("afterend", '<span class="moment-state">Now</span>');
+    const title = row.querySelector(".g4-moment-title");
+    const tag = row.querySelector(".g4-moment-title .g4-now");
+    if(cur && !tag) title?.insertAdjacentHTML("beforeend", '<span class="g4-now">Now</span>');
     if(!cur && tag) tag.remove();
   });
-  document.querySelectorAll("[data-route-event].is-live,[data-route-event].is-upcoming,[data-route-event].is-past").forEach(link=>{
-    const e = ev(link.getAttribute("data-route-event"));
+  document.querySelectorAll("[data-status-event]").forEach(link=>{
+    const e = ev(link.getAttribute("data-status-event"));
     if(!e) return;
     const st = eventStatus(e);
     ["is-live","is-upcoming","is-past"].forEach(c=>link.classList.toggle(c, c === "is-"+st));
   });
 }
-function renderShell(){ renderGuestShell(); }
-function renderActiveView(){ renderGuestActiveView(); }
+function updateHtml(id, html){
+  const target = document.getElementById(id);
+  if(!target || target.innerHTML === html || target.contains(document.activeElement)) return;
+  target.innerHTML = html;
+}
+
+/* Kept for parity with earlier builds' entry points. */
+function renderActiveView(){ renderView(false); }
 
 function boot(){
   loadPersisted();
-  wireGlobalNavigation();
-  wireG3Interactions();
-  watchKeyboard();
-  const origPush = history.pushState.bind(history);
-  history.pushState = function(){ navStackDepth++; return origPush.apply(history, arguments); };
-  window.addEventListener("popstate", ()=>{ navStackDepth = Math.max(0, navStackDepth-1); });
   if(isSeatingRoute()){ renderSeatingPage(); return; }
+  wireGlobal();
+  renderShell();
   applyRoute(false);
-  setInterval(refreshGuestClock, 30000);
-  document.addEventListener("visibilitychange", refreshGuestClock);
+  setInterval(refreshClock, 30000);
+  document.addEventListener("visibilitychange", refreshClock);
 }
 document.addEventListener("DOMContentLoaded", boot);
 })();

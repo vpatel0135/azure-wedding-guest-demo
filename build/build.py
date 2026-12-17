@@ -15,9 +15,8 @@ def main():
     style_match = re.search(r"^<style>\s*(.*?)\s*</style>$", skeleton, re.S | re.M)
     if not style_match:
         raise RuntimeError("Expected exactly one inline style block")
-    stylesheet = (ROOT / "src" / "guest-event-theme.css").read_text()
-    # V3 layer (glance answer, sheets, header demo clock), appended after V2's theme.
-    stylesheet += "\n" + (ROOT / "src" / "guest-v3.css").read_text()
+    # V4 is the whole Guest stylesheet (it replaces the V2 theme and the V3 layer).
+    stylesheet = (ROOT / "src" / "guest-v4.css").read_text()
     output = skeleton[:style_match.start()] + '<link rel="stylesheet" href="/styles.css">' + skeleton[style_match.end():]
     output, count = re.subn(
         r"<script>\s*</script>",

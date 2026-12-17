@@ -12,9 +12,8 @@
      The build extracts this file's style block into a same-origin stylesheet
      and combines the synthetic demo data with guest-app.js into a same-origin
      application script. This allows a strict Content Security Policy without
-     unsafe-inline. Since the 2026-12-17 "Programme" refresh this style
-     block is the guest's own (paper, serif, rail); Ops shares its type pair,
-     rail and event accents but not its stylesheet. It ships NONE of the
+     unsafe-inline. Since V4 the whole stylesheet is src/guest-v4.css;
+     Ops shares its event accents and seal but not its stylesheet. It ships NONE of the
      private app's markup: no
      search overlay, no detail drawer, no access-code modal. Those elements
      don't exist here because the JavaScript that would use them isn't
