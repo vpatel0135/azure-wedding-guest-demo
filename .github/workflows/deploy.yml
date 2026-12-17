@@ -78,8 +78,12 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Build and privacy-check synthetic content
-        run: python3 build/build.py
+        run: |
+          python3 build/build.py
+          python3 build/privacy_check.py
+          git diff --exit-code -- site
       - uses: hashicorp/setup-terraform@5e8dbf3c6d9deaf4193ca7a8fb23f2ac83bb6c85 # v4.0.0
+        if: github.event_name == 'workflow_dispatch' && inputs.operation == 'apply'
         with:
           terraform_version: 1.16.5
           terraform_wrapper: false
@@ -89,6 +93,7 @@ jobs:
           tenant-id: ${{ vars.AZURE_TENANT_ID }}
           subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
       - name: Initialize state
+        if: github.event_name == 'workflow_dispatch' && inputs.operation == 'apply'
         run: |
           terraform -chdir="infra/environments/${{ inputs.environment || 'production' }}" init -input=false \
             -backend-config="resource_group_name=${{ vars.TF_STATE_RESOURCE_GROUP }}" \
@@ -99,6 +104,7 @@ jobs:
             -backend-config="tenant_id=${{ vars.AZURE_TENANT_ID }}" \
             -backend-config="subscription_id=${{ vars.AZURE_SUBSCRIPTION_ID }}"
       - name: Apply reviewed environment scope
+        if: github.event_name == 'workflow_dispatch' && inputs.operation == 'apply'
         run: terraform -chdir="infra/environments/${{ inputs.environment || 'production' }}" apply -input=false -auto-approve
       - name: Retrieve an ephemeral deployment token
         id: deployment-token
