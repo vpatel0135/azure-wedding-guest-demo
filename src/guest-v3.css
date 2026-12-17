@@ -1,0 +1,188 @@
+/* ==========================================================================
+   WEDDING OS · GUEST — V3 "Glance, then details" (2026-12-17)
+   Appended after guest-event-theme.css by build/build.py. It adds the glance
+   answer (meta line, step line, Up next, one primary action), the folded
+   program, the sheets and the header demo clock. It changes no V2 rule
+   except where noted, and it keeps every V2 token: paper, serif, accents.
+   ========================================================================== */
+
+/* ---------- Header demo clock (replaces the footer clock and the preview flag) ---------- */
+.g3-clock{display:inline-flex;align-items:center;gap:7px;min-height:40px;padding:0 12px 0 10px;margin-left:auto;border:1px dashed color-mix(in srgb,var(--ink) 30%,transparent);border-radius:999px;background:transparent;font:650 .8rem/1 var(--sans);color:var(--ink-2);cursor:pointer;white-space:nowrap;font-variant-numeric:tabular-nums;}
+.g3-clock svg{width:16px;height:16px;color:var(--accent);flex:none;}
+.g3-clock-label{font-weight:750;letter-spacing:.08em;text-transform:uppercase;font-size:.68rem;color:var(--accent);}
+@media(hover:hover){.g3-clock:hover{background:var(--rule-2);}}
+.g3-clock ~ .header-date{display:none!important;}
+@media(min-width:720px){.g3-clock{margin-left:12px;}}
+@media(max-width:359px){.g3-clock-label{display:none;}}
+
+/* ---------- The glance answer ---------- */
+.g3-answer{padding-bottom:22px;}
+.g3-answer .answer-title{margin-bottom:8px;}
+.g3-title-btn{all:unset;cursor:pointer;display:inline;padding-block:6px;border-radius:8px;-webkit-tap-highlight-color:transparent;}
+.g3-title-btn:focus-visible{outline:3px solid var(--accent);outline-offset:4px;}
+.g3-title-more{display:inline-grid;place-items:center;width:.62em;height:.62em;margin-left:.16em;vertical-align:.08em;color:var(--accent);}
+.g3-title-more svg{width:100%;height:100%;}
+@media(hover:hover){.g3-title-btn:hover .g3-title-more{transform:translateX(3px);}}
+.g3-title-more{transition:transform .25s var(--ease);}
+
+/* The mood line is a desktop pleasure; on a phone it pushes the answer down. */
+@media(max-width:719px){.g3-answer .answer-mood{display:none;}}
+
+.g3-meta{display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px;margin:2px 0 14px;font-size:1.08rem;}
+.g3-when{font-weight:650;font-variant-numeric:tabular-nums lining-nums;}
+.g3-where-plain{color:var(--ink-2);}
+.g3-venue{display:inline-flex;align-items:center;gap:6px;min-height:44px;margin:-4px 0;padding:0 12px 0 9px;border:1px solid var(--rule);border-radius:999px;background:color-mix(in srgb,var(--card) 70%,transparent);font-weight:650;font-size:1rem;color:var(--ink);cursor:pointer;text-align:left;}
+.g3-venue svg{width:18px;height:18px;color:var(--accent);flex:none;}
+.g3-venue.is-tba{border-style:dashed;color:var(--ink-3);cursor:default;}
+@media(hover:hover){.g3-venue:hover{border-color:var(--ink-3);}}
+
+.g3-progress{display:flex;align-items:center;gap:12px;margin:4px 0 16px;}
+.g3-steps{display:flex;gap:4px;flex:1;max-width:14rem;}
+.g3-steps li{flex:1;height:4px;border-radius:2px;background:var(--rule);}
+.g3-steps li.is-past{background:color-mix(in srgb,var(--accent) 45%,transparent);}
+.g3-steps li.is-now{background:var(--accent);transform-origin:left;animation:g3-grow .7s var(--ease) both;}
+.g3-progress-label{font-size:.86rem;color:var(--ink-3);font-variant-numeric:tabular-nums;white-space:nowrap;}
+@keyframes g3-grow{from{transform:scaleX(.2);}to{transform:none;}}
+
+.g3-next{display:grid;grid-template-columns:auto 1fr auto;grid-template-areas:"label label chev" "title title chev" "when when chev";align-items:center;gap:0 10px;width:100%;margin:0 0 16px;padding:12px 14px;border:1px solid var(--rule);border-radius:16px;background:color-mix(in srgb,var(--card) 80%,transparent);text-align:left;cursor:pointer;color:var(--ink);}
+.g3-next.is-static{display:block;cursor:default;}
+.g3-next-label{grid-area:label;font:750 .7rem/1.5 var(--sans);letter-spacing:.14em;text-transform:uppercase;color:var(--ink-3);}
+.g3-next-title{grid-area:title;font:500 1.3rem/1.25 var(--serif);}
+.g3-next.is-static .g3-next-title{display:block;font-size:1.1rem;color:var(--ink-2);}
+.g3-next-when{grid-area:when;font-size:.95rem;color:var(--ink-2);font-variant-numeric:tabular-nums;}
+.g3-next>svg{grid-area:chev;width:20px;height:20px;color:var(--ink-3);transition:transform .25s var(--ease);}
+@media(hover:hover){.g3-next:not(.is-static):hover{border-color:var(--ink-3);}.g3-next:hover>svg{transform:translateX(3px);}}
+
+.g3-actions{display:flex;flex-direction:column;align-items:stretch;gap:6px;}
+.g3-primary{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:52px;padding:0 22px;border:0;border-radius:999px;background:var(--accent);color:var(--accent-ink);font:700 1.05rem/1 var(--sans);text-decoration:none;cursor:pointer;box-shadow:0 10px 22px -16px color-mix(in srgb,var(--accent) 80%,#000);}
+.g3-primary svg{width:20px;height:20px;transition:transform .25s var(--ease);}
+@media(hover:hover){.g3-primary:hover svg{transform:translateX(3px);}}
+.g3-primary:active{transform:scale(.985);}
+.g3-action-note{font-size:.9rem;color:var(--ink-3);text-align:center;}
+@media(min-width:560px){.g3-actions{align-items:flex-start;}.g3-action-note{text-align:left;}}
+.g3-answer .countdown{margin:4px 0 12px;}
+.g3-answer .answer-tracks{margin:6px 0 16px;}
+.g3-answer.is-post .answer-lede{margin-bottom:18px;}
+
+/* ---------- Today, folded ---------- */
+.g3-program{padding-top:22px;}
+.g3-program-glance .programme-head{margin-bottom:8px;}
+.g3-program-glance .programme-head .section-title{font:500 1.55rem/1.2 var(--serif);letter-spacing:0;text-transform:none;color:var(--ink);}
+.g3-near{display:grid;border-top:1px solid var(--rule);}
+.g3-near-row{display:grid;grid-template-columns:4.6rem 1fr auto;gap:10px;align-items:center;width:100%;min-height:58px;padding:10px 4px;border:0;border-bottom:1px solid var(--rule-2);background:transparent;text-align:left;cursor:pointer;color:var(--ink);}
+.g3-near-time{font-weight:650;font-variant-numeric:tabular-nums;color:var(--ink-2);font-size:.95rem;}
+.g3-near-copy{display:flex;flex-direction:column;min-width:0;}
+.g3-near-title{font:500 1.1rem/1.3 var(--serif);}
+.g3-near-meta{font-size:.85rem;color:var(--ink-3);}
+.g3-near-state{font:750 .66rem/1.6 var(--sans);letter-spacing:.12em;text-transform:uppercase;color:var(--ink-3);padding:2px 9px;border:1px solid var(--rule);border-radius:999px;}
+.g3-near-row.is-current .g3-near-state{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);}
+.g3-near-row.is-current .g3-near-time{color:var(--accent);}
+.g3-near-row.is-past{color:var(--ink-3);}
+.g3-near-row.is-past .g3-near-title{color:var(--ink-2);}
+.g3-near-row.is-past .g3-near-state{border-style:dashed;}
+@media(hover:hover){.g3-near-row:hover{background:var(--rule-2);}}
+.g3-program-toggle{display:inline-flex;align-items:center;gap:8px;min-height:var(--tap);margin-top:6px;padding:0 4px;border:0;background:transparent;font-weight:650;color:var(--accent);cursor:pointer;}
+.g3-program-toggle svg{width:18px;height:18px;transition:transform .3s var(--ease);}
+.g3-program.is-open .g3-program-toggle svg{transform:rotate(180deg);}
+.g3-program.has-near:not(.is-open) .g3-program-full{display:none;}
+.g3-program.has-near.is-open .g3-program-full{animation:arrive .35s var(--ease) both;}
+.g3-program.has-near .programme{padding-top:10px;}
+.g3-program.has-near .g3-program-full .programme-head .section-title{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;}
+.g3-program.has-near .g3-program-full .programme-head{justify-content:flex-end;margin-bottom:4px;}
+@media(min-width:1024px){
+  /* Wide screens: the whole program sits beside the answer, always open. */
+  .g3-program{padding-top:0;}
+  .g3-program-glance{display:none;}
+  .g3-program.has-near:not(.is-open) .g3-program-full{display:block;}
+  .g3-program.has-near .g3-program-full .programme-head .section-title{position:static!important;width:auto;height:auto;overflow:visible;clip:auto;}
+  .g3-program.has-near .g3-program-full .programme-head{justify-content:space-between;}
+  .g3-program.has-near .programme{padding-top:6px;}
+  .g3-answer .g3-actions{align-items:flex-start;}
+}
+
+/* ---------- Sheets ---------- */
+html.g3-locked{overflow:hidden;}
+.g3-sheet{position:fixed;inset:auto 0 0 0;margin:0;width:100%;max-width:none;max-height:min(86vh,86dvh);padding:0;border:0;border-radius:22px 22px 0 0;background:var(--paper);color:var(--ink);box-shadow:0 -20px 50px -20px rgba(0,0,0,.45);overflow:hidden;}
+.g3-sheet::backdrop{background:rgba(20,15,10,.42);}
+.g3-sheet[open]{display:flex;animation:g3-sheet-up .32s var(--ease) both;}
+.g3-sheet[open]::backdrop{animation:g3-fade .3s var(--ease) both;}
+@keyframes g3-sheet-up{from{transform:translateY(40px);opacity:.4;}to{transform:none;opacity:1;}}
+@keyframes g3-fade{from{opacity:0;}to{opacity:1;}}
+.g3-sheet-inner{display:flex;flex-direction:column;width:100%;min-height:0;}
+.g3-sheet-grip{width:40px;height:4px;border-radius:2px;background:var(--rule);margin:10px auto 0;flex:none;}
+.g3-sheet-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:10px 18px 12px max(18px,env(safe-area-inset-left));border-bottom:1px solid var(--rule-2);flex:none;}
+.g3-sheet-kicker{font:750 .72rem/1.5 var(--sans);letter-spacing:.14em;text-transform:uppercase;color:var(--a,var(--accent));}
+.g3-sheet-title{font:500 1.65rem/1.15 var(--serif);text-wrap:balance;}
+.g3-sheet-close{display:grid;place-items:center;width:44px;height:44px;flex:none;margin:-2px -8px 0 0;border:0;border-radius:50%;background:var(--rule-2);color:var(--ink);cursor:pointer;}
+.g3-sheet-close svg{width:20px;height:20px;}
+.g3-sheet-body{overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:14px 18px calc(22px + env(safe-area-inset-bottom)) max(18px,env(safe-area-inset-left));display:flex;flex-direction:column;gap:14px;}
+.g3-sheet-when{font-weight:650;font-variant-numeric:tabular-nums;color:var(--ink-2);}
+.g3-sheet-lede{font:400 1.12rem/1.5 var(--serif);color:var(--ink);}
+.g3-sub{font:750 .72rem/1.5 var(--sans);letter-spacing:.14em;text-transform:uppercase;color:var(--ink-3);margin-top:4px;}
+.g3-list{display:grid;gap:6px;padding-left:1.2em;list-style:decimal;color:var(--ink-2);}
+.g3-list.is-timed{list-style:none;padding-left:0;}
+.g3-list.is-timed li{display:grid;grid-template-columns:4.6rem 1fr;gap:10px;}
+.g3-list.is-timed span{font-variant-numeric:tabular-nums;color:var(--ink-3);font-weight:650;}
+.g3-rows{display:grid;border-top:1px solid var(--rule-2);}
+.g3-row{display:grid;grid-template-columns:7.2rem 1fr;gap:4px 12px;padding:11px 0;border-bottom:1px solid var(--rule-2);}
+.g3-row dt{font:750 .7rem/1.7 var(--sans);letter-spacing:.12em;text-transform:uppercase;color:var(--ink-3);}
+.g3-row dd{display:flex;flex-direction:column;gap:3px;color:var(--ink-2);}
+.g3-strong{font-weight:650;color:var(--ink);}
+@media(max-width:380px){.g3-row{grid-template-columns:1fr;}}
+.g3-note{padding:12px 14px;border:1px dashed var(--rule);border-radius:12px;color:var(--ink-2);font-size:.95rem;}
+.g3-primary.is-block{width:100%;}
+.g3-secondary{display:inline-flex;align-items:center;gap:8px;min-height:var(--tap);font-weight:650;color:var(--accent);text-decoration:none;align-self:flex-start;}
+.g3-secondary svg{width:1.05em;height:1.05em;}
+.g3-sheet-venue{display:flex;}
+.g3-demo-group{display:grid;gap:6px;}
+.g3-demo-moments{display:grid;grid-template-columns:repeat(auto-fill,minmax(9.5rem,1fr));gap:8px;}
+.g3-demo-moment{display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-height:56px;padding:8px 12px;border:1px solid var(--rule);border-radius:12px;background:var(--card);text-align:left;font-weight:650;cursor:pointer;color:var(--ink);}
+.g3-demo-time{font-size:.78rem;font-weight:650;color:var(--ink-3);font-variant-numeric:tabular-nums;}
+.g3-demo-moment.is-on{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent);}
+.g3-demo-moment.is-on .g3-demo-time{color:var(--accent);}
+.g3-demo-custom{display:flex;gap:8px;}
+.g3-demo-custom input{flex:1;min-width:0;min-height:var(--tap);padding:0 12px;border:1px solid var(--rule);border-radius:10px;background:var(--card);}
+.g3-demo-foot{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;}
+.g3-demo-foot .btn[disabled]{opacity:.55;cursor:default;}
+.g3-demo-foot .demo-clock-ops{font-weight:650;color:var(--accent);text-decoration:none;display:inline-flex;align-items:center;gap:6px;min-height:var(--tap);}
+.g3-demo-foot .demo-clock-ops svg{width:1.05em;height:1.05em;}
+@media(min-width:860px){
+  /* Wide screens: the sheet becomes a panel on the right. */
+  .g3-sheet{inset:0 0 0 auto;width:min(30rem,92vw);max-height:none;height:100%;border-radius:22px 0 0 22px;box-shadow:-20px 0 50px -20px rgba(0,0,0,.45);}
+  .g3-sheet[open]{animation-name:g3-sheet-in;}
+  .g3-sheet-grip{display:none;}
+  .g3-sheet-head{padding-top:22px;}
+  @keyframes g3-sheet-in{from{transform:translateX(40px);opacity:.4;}to{transform:none;opacity:1;}}
+}
+@media(orientation:landscape) and (max-height:500px){
+  .g3-sheet{max-height:94vh;}
+  .g3-sheet-head{padding-top:4px;padding-bottom:8px;}
+  .g3-sheet-title{font-size:1.35rem;}
+}
+
+/* ---------- Phones: keep the answer above the fold ---------- */
+@media(max-width:719px){
+  .g3-answer .answer-title{font-size:clamp(2.1rem,9vw,2.9rem);}
+  .g3-answer .answer-top{margin-bottom:6px;}
+  .g3-answer .folio-art{width:min(40vw,190px);opacity:.22;}
+  .guest-view{padding-top:14px;}
+}
+@media(max-width:380px){
+  .g3-meta{font-size:1rem;}
+  .g3-next-title{font-size:1.18rem;}
+}
+@media(orientation:landscape) and (max-height:500px){
+  /* Phone on its side: the tab bar shrinks and the answer tightens. */
+  .tabbar .tab{min-height:44px;flex-direction:row;gap:6px;}
+  .guest-app{padding-bottom:calc(56px + env(safe-area-inset-bottom));}
+  .g3-answer .answer-title{font-size:2rem;}
+  .g3-answer .answer-mood,.g3-answer .sun-path{display:none;}
+  .guest-header-inner{min-height:50px;}
+  .guest-view{padding-top:12px;}
+  .g3-answer .g3-meta{margin-bottom:10px;}
+  .g3-answer .g3-progress{margin-bottom:10px;}
+}
+
+@media(prefers-reduced-motion:reduce){
+  .g3-sheet[open],.g3-sheet[open]::backdrop,.g3-steps li.is-now{animation:none!important;}
+}

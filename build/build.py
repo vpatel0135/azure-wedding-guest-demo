@@ -12,13 +12,12 @@ def main():
     skeleton = (ROOT / "src" / "guest-skeleton.html").read_text()
     data = (ROOT / "src" / "demo-data.js").read_text()
     app = (ROOT / "src" / "guest-app.js").read_text()
-    banner_css = """
-.portfolio-demo-banner{position:relative;z-index:1000;padding:9px 16px;text-align:center;background:#071c35;color:#f6fbff;font:600 12px/1.4 system-ui,sans-serif;letter-spacing:.02em}
-"""
     style_match = re.search(r"^<style>\s*(.*?)\s*</style>$", skeleton, re.S | re.M)
     if not style_match:
         raise RuntimeError("Expected exactly one inline style block")
-    stylesheet = style_match.group(1) + "\n" + (ROOT / "src" / "guest-event-theme.css").read_text() + "\n" + banner_css.strip() + "\n"
+    stylesheet = (ROOT / "src" / "guest-event-theme.css").read_text()
+    # V3 layer (glance answer, sheets, header demo clock), appended after V2's theme.
+    stylesheet += "\n" + (ROOT / "src" / "guest-v3.css").read_text()
     output = skeleton[:style_match.start()] + '<link rel="stylesheet" href="/styles.css">' + skeleton[style_match.end():]
     output, count = re.subn(
         r"<script>\s*</script>",
