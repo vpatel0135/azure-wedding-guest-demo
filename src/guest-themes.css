@@ -1,0 +1,255 @@
+/* ==========================================================================
+   WEDDING OS · GUEST — event themes (2026-12-17)
+   Loaded after guest-v4.css. V4's layouts stay exactly as they are; this
+   file only decides how each celebration looks. The theme follows the
+   clock (src/event-moment.js, shared with Ops), never the page you are on:
+
+     invite     before the weekend      Gallery paper, wine and gold
+     mehndi     Thu evening             henna green dusk, leaf and marigold
+     vidhi      Fri morning             turmeric paper, mango-leaf green
+     sangeet    Fri evening             plum dance floor, orchid and gold
+     wedding    Sat morning             mandap ivory, deep red and gold
+     reception  Sat evening             midnight navy and champagne
+     farewell   Sun morning             breakfast linen and lake blue
+     keepsake   after the weekend       pressed-flower paper
+
+   Daytime celebrations are warm paper; evening ones are deep. Between two
+   celebrations the page is already dressed for the next one (an evening
+   one shows its light "prelude" until it starts). From 10 PM to 6 AM with
+   nothing on, the page goes quiet and dark, tinted by tomorrow.
+
+   Every theme sets the same tokens, so no component knows which theme it
+   is in. --serif changes the display face; --title-* tune its voice.
+   ========================================================================== */
+
+html{
+  /* light-tone hues for content that belongs to one event (rows, heads) */
+  --hue-invite:#6b2433; --hue-mehndi:#3b6a3c; --hue-vidhi:#8a4f0c; --hue-sangeet:#743d8a;
+  --hue-wedding:#9b2232; --hue-reception:#25426b; --hue-farewell:#2d5f72; --hue-keepsake:#7d4a5a;
+  --title-style:normal; --title-track:-.018em; --title-weight:400;
+  --eyebrow-case:none; --eyebrow-track:.005em; --eyebrow-size:15px;
+  --btn-radius:999px; --btn-ring:transparent;
+  --pattern:none; --pattern-size:28px; --pattern-opacity:1;
+  --glow-2:transparent;
+  --chrome:var(--paper);
+  transition:background-color .7s var(--ease),color .7s var(--ease);
+}
+html[data-tone="dark"]{
+  --hue-invite:#e9b7bf; --hue-mehndi:#bcd98f; --hue-vidhi:#f2c46d; --hue-sangeet:#f0a6dc;
+  --hue-wedding:#f4a5a1; --hue-reception:#e6cf98; --hue-farewell:#a6d0dc; --hue-keepsake:#e3b8c4;
+  color-scheme:dark;
+}
+[data-accent="countdown"],[data-accent="invite"]{--a:var(--hue-invite);}
+[data-accent="mehndi"]{--a:var(--hue-mehndi);}
+[data-accent="vidhi"]{--a:var(--hue-vidhi);}
+[data-accent="sangeet"]{--a:var(--hue-sangeet);}
+[data-accent="wedding"]{--a:var(--hue-wedding);}
+[data-accent="reception"]{--a:var(--hue-reception);}
+[data-accent="farewell"]{--a:var(--hue-farewell);}
+html,[data-accent]{--a-soft:color-mix(in srgb,var(--a) 14%,transparent);}
+
+/* ---------- invite: before the weekend (the Gallery's paper) ---------- */
+html[data-theme="invite"],html:not([data-theme]){
+  --paper:#faf7f0; --paper-2:#f2ebdf; --paper-3:#e8dfcf;
+  --ink:#321e1b; --ink-2:#5e4a44; --ink-3:#755f57;
+  --rule:rgba(50,30,27,.13); --rule-2:rgba(50,30,27,.07);
+  --wine:#662332; --wine-2:#521a27; --on-wine:#fff8ef;
+  --a:#8a6a2f; --hue-invite:#8a6a2f; --wash:#f0dfbd; --glow-2:#f3e6e2;
+  --serif:Baskerville,"Baskerville Old Face","Libre Baskerville","Iowan Old Style",Charter,"Bitstream Charter",Georgia,serif;
+  --pattern:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='26' height='26'%3E%3Ccircle cx='13' cy='13' r='1.1' fill='%23a8874a' fill-opacity='.4'/%3E%3C/svg%3E");
+  --pattern-size:26px;
+}
+
+/* ---------- mehndi: Thursday evening, a henna garden at dusk ---------- */
+html[data-theme="mehndi"]{
+  --paper:#11261d; --paper-2:#173126; --paper-3:#1f3d30;
+  --ink:#f5efdc; --ink-2:#d6d7bf; --ink-3:#adb89e;
+  --rule:rgba(245,239,220,.16); --rule-2:rgba(245,239,220,.08);
+  --wine:#c6dd8e; --wine-2:#d6e8a6; --on-wine:#14261a;
+  --a:#f1c46b; --hue-mehndi:#f1c46b; --wash:#2c5a3b; --glow-2:#5a3a1c;
+  --serif:"Iowan Old Style",Charter,"Bitstream Charter",Palatino,Georgia,serif;
+  --title-style:italic; --title-track:-.01em;
+  --pattern:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64'%3E%3Cg fill='none' stroke='%23c6dd8e' stroke-opacity='.22' stroke-width='1'%3E%3Cpath d='M32 14c7 7 7 17 0 24-7-7-7-17 0-24z'/%3E%3Cpath d='M32 18v16'/%3E%3C/g%3E%3Cg fill='%23f1c46b' fill-opacity='.28'%3E%3Ccircle cx='4' cy='4' r='1.6'/%3E%3Ccircle cx='60' cy='4' r='1.6'/%3E%3Ccircle cx='4' cy='60' r='1.6'/%3E%3Ccircle cx='60' cy='60' r='1.6'/%3E%3Ccircle cx='32' cy='48' r='1.2'/%3E%3C/g%3E%3C/svg%3E");
+  --pattern-size:64px;
+}
+html[data-theme="mehndi"][data-mode="between"]{
+  --paper:#f5f1e1; --paper-2:#ebe8d2; --paper-3:#dfdfc3;
+  --ink:#1b2a1e; --ink-2:#435243; --ink-3:#5b6a59;
+  --rule:rgba(27,42,30,.14); --rule-2:rgba(27,42,30,.07);
+  --wine:#1f4a32; --wine-2:#173a27; --on-wine:#f7f3e1;
+  --a:#3b6a3c; --hue-mehndi:#3b6a3c; --wash:#dfe6c4; --glow-2:#f4dcae;
+  --pattern-opacity:.6;
+  color-scheme:light;
+}
+
+/* ---------- vidhi: Friday morning, turmeric and mango leaves ---------- */
+html[data-theme="vidhi"]{
+  --paper:#fff6de; --paper-2:#fcebbf; --paper-3:#f5dc9f;
+  --ink:#2c1a07; --ink-2:#5a4022; --ink-3:#6f5433;
+  --rule:rgba(44,26,7,.15); --rule-2:rgba(44,26,7,.08);
+  --wine:#2f6a3a; --wine-2:#24552d; --on-wine:#fffbe8;
+  --a:#8a4f0c; --hue-vidhi:#8a4f0c; --wash:#fbd36e; --glow-2:#f7b9a0;
+  --serif:Palatino,"Palatino Linotype","Book Antiqua","URW Palladio L",Caladea,Georgia,serif;
+  --title-track:-.005em;
+  --btn-radius:16px;
+  --pattern:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='40'%3E%3Cpath d='M20 3 37 20 20 37 3 20z' fill='none' stroke='%23b8730f' stroke-opacity='.16'/%3E%3Ccircle cx='20' cy='20' r='1.6' fill='%23c2410c' fill-opacity='.22'/%3E%3C/svg%3E");
+  --pattern-size:40px;
+}
+
+/* ---------- sangeet: Friday evening, a plum dance floor ---------- */
+html[data-theme="sangeet"]{
+  --paper:#170d2b; --paper-2:#21143c; --paper-3:#2c1b4f;
+  --ink:#f8effc; --ink-2:#dccbe9; --ink-3:#b8a3cb;
+  --rule:rgba(248,239,252,.16); --rule-2:rgba(248,239,252,.08);
+  --wine:#f29ad8; --wine-2:#f7b6e3; --on-wine:#2a0c26;
+  --a:#f2cf7a; --hue-sangeet:#f29ad8; --wash:#6b2a7a; --glow-2:#2f2a8a;
+  --serif:Didot,"Bodoni 72","Bodoni MT","Libre Bodoni",FreeSerif,"Liberation Serif",Georgia,serif;
+  --title-style:italic; --title-track:-.02em;
+  --pattern:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='90' height='90'%3E%3Cg fill='%23f2cf7a'%3E%3Cpath fill-opacity='.4' d='M18 10l1.3 4.2L23.5 15l-4.2 1.3L18 20.5l-1.3-4.2L12.5 15l4.2-.8z'/%3E%3Cpath fill-opacity='.28' d='M66 52l.9 2.9 2.9.9-2.9.9-.9 2.9-.9-2.9-2.9-.9 2.9-.9z'/%3E%3C/g%3E%3Ccircle cx='48' cy='24' r='1' fill='%23f29ad8' fill-opacity='.5'/%3E%3Ccircle cx='80' cy='80' r='1.2' fill='%23ffffff' fill-opacity='.3'/%3E%3Ccircle cx='30' cy='70' r='.9' fill='%23ffffff' fill-opacity='.35'/%3E%3C/svg%3E");
+  --pattern-size:90px;
+}
+html[data-theme="sangeet"][data-mode="between"]{
+  --paper:#f8f1f8; --paper-2:#efe3f1; --paper-3:#e3d2e8;
+  --ink:#25142f; --ink-2:#523f5c; --ink-3:#695671;
+  --rule:rgba(37,20,47,.14); --rule-2:rgba(37,20,47,.07);
+  --wine:#4b2370; --wine-2:#3b1a5a; --on-wine:#fbf3ff;
+  --a:#7a3f8c; --hue-sangeet:#7a3f8c; --wash:#ead0ec; --glow-2:#f6d9b8;
+  --pattern-opacity:.55;
+  color-scheme:light;
+}
+
+/* ---------- wedding: Saturday morning, the mandap in red and gold ---------- */
+html[data-theme="wedding"]{
+  --paper:#fff9f1; --paper-2:#f8ebdc; --paper-3:#efdac6;
+  --ink:#2b1012; --ink-2:#5c3735; --ink-3:#77504b;
+  --rule:rgba(43,16,18,.14); --rule-2:rgba(43,16,18,.07);
+  --wine:#8e1b2b; --wine-2:#741422; --on-wine:#fff6e6;
+  --a:#9b2232; --hue-wedding:#9b2232; --wash:#f6d6c2; --glow-2:#f1dca8;
+  --serif:Baskerville,"Baskerville Old Face","Libre Baskerville","Hoefler Text",Charter,Georgia,serif;
+  --title-track:-.012em;
+  --eyebrow-case:uppercase; --eyebrow-track:.16em; --eyebrow-size:12.5px;
+  --btn-ring:#c79a3c;
+  --pattern:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='34'%3E%3Cpath d='M0 32Q15 6 30 32Q45 6 60 32' fill='none' stroke='%23b8862b' stroke-opacity='.26'/%3E%3Ccircle cx='30' cy='10' r='1.4' fill='%239b2232' fill-opacity='.22'/%3E%3C/svg%3E");
+  --pattern-size:60px 34px;
+}
+
+/* ---------- reception: Saturday evening, midnight navy and champagne ---------- */
+html[data-theme="reception"]{
+  --paper:#0b1525; --paper-2:#111f36; --paper-3:#192a47;
+  --ink:#f4f0e6; --ink-2:#d0d6e0; --ink-3:#a8b2c2;
+  --rule:rgba(244,240,230,.15); --rule-2:rgba(244,240,230,.08);
+  --wine:#e6cf98; --wine-2:#f0dcad; --on-wine:#16130a;
+  --a:#e6cf98; --hue-reception:#e6cf98; --wash:#23406b; --glow-2:#5a4a24;
+  --serif:"Bodoni 72",Didot,"Bodoni MT","Libre Bodoni","Liberation Serif","Times New Roman",serif;
+  --title-track:.005em;
+  --eyebrow-case:uppercase; --eyebrow-track:.2em; --eyebrow-size:12px;
+  --btn-radius:6px;
+  --pattern:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='72'%3E%3Cg fill='none' stroke='%23e6cf98' stroke-opacity='.16'%3E%3Cpath d='M0 72A72 72 0 0 1 72 0'/%3E%3Cpath d='M0 72A54 54 0 0 1 54 18'/%3E%3Cpath d='M0 72A36 36 0 0 1 36 36'/%3E%3C/g%3E%3C/svg%3E");
+  --pattern-size:72px;
+}
+html[data-theme="reception"][data-mode="between"]{
+  --paper:#f6f2e8; --paper-2:#ece7da; --paper-3:#dedbd2;
+  --ink:#131f33; --ink-2:#3e4a5c; --ink-3:#566174;
+  --rule:rgba(19,31,51,.14); --rule-2:rgba(19,31,51,.07);
+  --wine:#1b3458; --wine-2:#132745; --on-wine:#f8f2e2;
+  --a:#7a5b1c; --hue-reception:#25426b; --wash:#ebd29b; --glow-2:#c9d6ea;
+  --pattern-opacity:.5;
+  color-scheme:light;
+}
+
+/* ---------- farewell: Sunday morning, breakfast linen and lake blue ---------- */
+html[data-theme="farewell"]{
+  --paper:#f8f5ec; --paper-2:#eef0e4; --paper-3:#e1e7d9;
+  --ink:#1c2929; --ink-2:#44524f; --ink-3:#5b6966;
+  --rule:rgba(28,41,41,.13); --rule-2:rgba(28,41,41,.07);
+  --wine:#2d5f72; --wine-2:#234d5d; --on-wine:#f4fbf9;
+  --a:#2d5f72; --hue-farewell:#2d5f72; --wash:#f6cf8e; --glow-2:#c4dfe3;
+  --serif:Charter,"Bitstream Charter","Iowan Old Style",Georgia,serif;
+  --title-track:-.012em;
+  --btn-radius:14px;
+  --pattern:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12'%3E%3Cpath d='M0 11.5h12' stroke='%232d5f72' stroke-opacity='.07'/%3E%3C/svg%3E");
+  --pattern-size:12px;
+}
+
+/* ---------- keepsake: after the weekend, pressed flowers ---------- */
+html[data-theme="keepsake"]{
+  --paper:#f8f2ee; --paper-2:#f0e6df; --paper-3:#e5d7cd;
+  --ink:#2d1c1e; --ink-2:#5c4647; --ink-3:#755e5d;
+  --rule:rgba(45,28,30,.13); --rule-2:rgba(45,28,30,.07);
+  --wine:#662332; --wine-2:#521a27; --on-wine:#fff7f1;
+  --a:#8a4a5d; --hue-keepsake:#8a4a5d; --wash:#efd3d4; --glow-2:#f3e4c6;
+  --serif:Baskerville,"Baskerville Old Face","Libre Baskerville","Iowan Old Style",Charter,Georgia,serif;
+  --title-style:italic;
+  --pattern:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='70' height='70'%3E%3Cg fill='%238a4a5d' fill-opacity='.12'%3E%3Cellipse cx='14' cy='16' rx='3' ry='6' transform='rotate(-30 14 16)'/%3E%3Cellipse cx='52' cy='50' rx='2.5' ry='5' transform='rotate(40 52 50)'/%3E%3C/g%3E%3C/svg%3E");
+  --pattern-size:70px;
+}
+
+/* ---------- night: 10 PM to 6 AM with nothing on, tinted by tomorrow ---------- */
+html[data-mode="night"]{
+  --paper:#13111a; --paper-2:#1b1823; --paper-3:#24202e;
+  --ink:#f1ebe3; --ink-2:#cfc6bc; --ink-3:#a89f96;
+  --rule:rgba(241,235,227,.14); --rule-2:rgba(241,235,227,.07);
+  --pattern:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='110' height='110'%3E%3Cg fill='%23ffffff'%3E%3Ccircle cx='12' cy='20' r='.9' fill-opacity='.45'/%3E%3Ccircle cx='70' cy='8' r='.7' fill-opacity='.35'/%3E%3Ccircle cx='94' cy='60' r='1' fill-opacity='.4'/%3E%3Ccircle cx='40' cy='86' r='.7' fill-opacity='.3'/%3E%3C/g%3E%3C/svg%3E");
+  --pattern-size:110px; --pattern-opacity:1;
+  --title-style:normal;
+  color-scheme:dark;
+}
+html[data-mode="night"][data-theme="vidhi"]{--hue-vidhi:#f2c46d;--a:#f2c46d;--wine:#f2c46d;--wine-2:#f6d38f;--on-wine:#241703;--wash:#3a2a12;--glow-2:#1d2a1d;}
+html[data-mode="night"][data-theme="wedding"]{--hue-wedding:#f4a5a1;--a:#f4a5a1;--wine:#f0c987;--wine-2:#f5d8a3;--on-wine:#2a1508;--wash:#3d1820;--glow-2:#3a2e16;}
+html[data-mode="night"][data-theme="farewell"]{--hue-farewell:#a6d0dc;--a:#a6d0dc;--wine:#a6d0dc;--wine-2:#bfdee7;--on-wine:#0d2229;--wash:#1b3340;--glow-2:#2c2a1a;}
+html[data-mode="night"][data-theme="mehndi"]{--a:#c6dd8e;--wine:#c6dd8e;--wine-2:#d6e8a6;--on-wine:#14261a;--wash:#1d3a2a;--glow-2:#3a2a12;}
+html[data-mode="night"][data-theme="sangeet"]{--a:#f29ad8;--wine:#f29ad8;--wine-2:#f7b6e3;--on-wine:#2a0c26;--wash:#3a1a48;--glow-2:#1b1a4a;}
+html[data-mode="night"][data-theme="reception"]{--a:#e6cf98;--wine:#e6cf98;--wine-2:#f0dcad;--on-wine:#16130a;--wash:#1c2f4d;--glow-2:#3a3018;}
+
+/* ---------- Applying the tokens ---------- */
+html{--chrome:var(--paper);}
+html,body{background:var(--paper);color:var(--ink);}
+.portfolio-demo-banner{color:var(--ink-3);}
+
+/* The wash: two soft glows (the theme's light, and a second warmth), then
+   the theme's pattern fading out down the page. */
+.g4-wash{
+  background:
+    radial-gradient(110% 75% at 88% -4%, color-mix(in srgb,var(--wash) 88%,transparent), transparent 68%),
+    radial-gradient(80% 55% at 0% 30%, color-mix(in srgb,var(--glow-2) 55%,transparent), transparent 70%),
+    linear-gradient(180deg, color-mix(in srgb,var(--wash) 30%,var(--paper)), var(--paper));
+}
+.g4-wash::after{content:"";position:absolute;inset:0;background-image:var(--pattern);background-size:var(--pattern-size);opacity:var(--pattern-opacity);
+  -webkit-mask-image:linear-gradient(180deg,#000 0%,rgba(0,0,0,.55) 45%,transparent 92%);mask-image:linear-gradient(180deg,#000 0%,rgba(0,0,0,.55) 45%,transparent 92%);}
+html[data-tone="dark"] .g4-wash{
+  background:
+    radial-gradient(110% 70% at 88% -6%, color-mix(in srgb,var(--wash) 95%,transparent), transparent 70%),
+    radial-gradient(90% 60% at -5% 40%, color-mix(in srgb,var(--glow-2) 70%,transparent), transparent 72%),
+    linear-gradient(180deg, color-mix(in srgb,var(--wash) 22%,var(--paper)), var(--paper));
+}
+
+/* Display voice */
+.g4-title,.g4-page-title,.g4-sheet-title,.g4-count-unit,.g4-card-name{font-style:var(--title-style);}
+.g4-title,.g4-page-title{letter-spacing:var(--title-track);font-weight:var(--title-weight);}
+.g4-eyebrow,.g4-sheet-kicker{text-transform:var(--eyebrow-case);letter-spacing:var(--eyebrow-track);font-size:var(--eyebrow-size);}
+html[data-theme="reception"] .g4-title{font-size:clamp(42px,11.6vw,60px);}
+html[data-theme="sangeet"][data-mode="live"] .g4-title{text-shadow:0 0 34px color-mix(in srgb,var(--wine) 35%,transparent);}
+
+/* Controls: each theme's button keeps its shape and ring */
+.g4-primary{border-radius:var(--btn-radius);box-shadow:inset 0 0 0 1px var(--btn-ring),0 0 0 3px color-mix(in srgb,var(--btn-ring) 0%,transparent),0 10px 24px -14px color-mix(in srgb,var(--wine) 80%,transparent);}
+html[data-theme="wedding"]:not([data-mode="night"]) .g4-primary{box-shadow:inset 0 0 0 1px var(--wine),inset 0 0 0 3px color-mix(in srgb,var(--btn-ring) 85%,transparent),0 10px 24px -14px color-mix(in srgb,var(--wine) 80%,transparent);}
+html[data-tone="dark"] .g4-primary{box-shadow:0 0 0 1px color-mix(in srgb,var(--wine) 40%,transparent),0 12px 30px -12px color-mix(in srgb,var(--wine) 55%,transparent);}
+.g4-secondary{border-radius:var(--btn-radius);}
+.g4-tabs{background:color-mix(in srgb,var(--paper) 86%,transparent);}
+html[data-tone="dark"] .g4-tabs{border-top-color:var(--rule);}
+.g4-tab.is-on::before{height:3px;width:26px;margin-left:-13px;}
+.g4-sheet-inner{background:var(--paper);}
+.seal{border-color:color-mix(in srgb,var(--a) 45%,var(--rule));}
+
+/* The motif carries the theme's color; on deep themes it glows a little. */
+html[data-tone="dark"] .g4-art{opacity:.32;}
+
+/* Theme changes cross-fade; nothing else moves. */
+.g4-wash,.g4-wash::after,.g4-tabs,.g4-sheet-inner,.g4-primary{transition:background-color .7s var(--ease),color .7s var(--ease),opacity .7s var(--ease);}
+@media (prefers-reduced-motion:reduce){
+  html,.g4-wash,.g4-wash::after,.g4-tabs,.g4-sheet-inner,.g4-primary{transition:none!important;}
+}
+@media print{
+  html,body{background:#fff!important;color:#000!important;}
+  .g4-wash::after{display:none;}
+}
