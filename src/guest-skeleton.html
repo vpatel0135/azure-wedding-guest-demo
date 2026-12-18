@@ -3,6 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#faf7f0">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Guest View Demo">
 <title>Wedding Guest View Demo · Anika &amp; Jay</title>
@@ -12,15 +13,17 @@
      The build extracts this file's style block into a same-origin stylesheet
      and combines the synthetic demo data with guest-app.js into a same-origin
      application script. This allows a strict Content Security Policy without
-     unsafe-inline. Since the 2026-12-17 "Programme" refresh this style
-     block is the guest's own (paper, serif, rail); Ops shares its type pair,
-     rail and event accents but not its stylesheet. It ships NONE of the
+     unsafe-inline. Since V4 the whole stylesheet is src/guest-v4.css;
+     Ops shares its event accents and seal but not its stylesheet. It ships NONE of the
      private app's markup: no
      search overlay, no detail drawer, no access-code modal. Those elements
      don't exist here because the JavaScript that would use them isn't
      shipped to this build either — see guest-app.js's header comment.
      ========================================================================== -->
-<style></style>
+<style>
+/* V4: every Guest style lives in src/guest-v4.css. The build swaps this
+   block for a same-origin stylesheet link, so nothing here ships. */
+</style>
 </head>
 <body>
 
